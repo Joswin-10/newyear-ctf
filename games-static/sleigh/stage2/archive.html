@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  North Pole Cold Storage Archive:
+  Apply the ARCHIVE_AUDIT rule from Step 2 (LOG-19) to isolate the 4 genuine records.
+  Read their Vault Shards in order [1/4] -> [4/4] to assemble Fragment 3 (4 digits),
+  and decode the 8-bit binary string inside the final authentic record to reach Step 4.
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step 3: The Hidden Archive · The Forgotten North Pole Archive</title>
+  <meta name="description" content="Filter the legacy North Pole Cold Storage Archive using the audit rule recovered in Step 2 to isolate the authentic Gift Piece shards.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-step="3">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="sky-layer" aria-hidden="true">
+    <div class="stars"></div>
+    <div id="snow-container" class="snow-container"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-icon" src="assets/images/north-pole-emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">The Forgotten North Pole Archive</span>
+          <span class="brand-sub">IoT &amp; Cloud · Stage 2 · 200 pts</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-notebook>📓 Notebook</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-snow-toggle aria-pressed="true">❄ Snow: On</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" data-reset-challenge>Reset</button>
+      </div>
+    </div>
+    <nav class="stepper-bar" aria-label="Investigation progress">
+      <ol class="stepper-list">
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="1" href="index.html">
+            <span class="step-num">1</span> Lost Transmission
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="2" href="cloud-log.html">
+            <span class="step-num">2</span> Cloud Log
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-current" data-stepper-step="3">
+            <span class="step-num">3</span> Hidden Archive
+          </span>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-locked" data-stepper-step="4">
+            <span class="step-num">4</span> Final Vault
+          </span>
+        </li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <span class="hero-eyebrow">🗄 Step 3 of 4 · Cold Storage Index v1.9</span>
+      <h1 id="page-title">The Hidden Archive</h1>
+      <p class="hero-lead">
+        Welcome to the legacy North Pole Cold Storage Archive. Over the decades, backup dumps and test manifests were mixed right beside authentic Christmas records. Use the <strong>ARCHIVE_AUDIT rule</strong> you found in Step 2's Cloud Log to filter out the decoys!
+      </p>
+      <div class="hero-meta">
+        <span><strong>Archived manifests:</strong> 12 records</span>
+        <span><strong>Clues here:</strong> Fragment 3 (4 digits) · Step 4 Vault URI</span>
+      </div>
+    </section>
+
+    <!-- Cross-step reminder -->
+    <section class="card" aria-labelledby="audit-reminder-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="audit-reminder-heading">🧩 Connect Your Previous Findings</h2>
+        <span class="badge badge-gold">Fragment 3 / 3</span>
+      </div>
+      <div class="callout callout-cyan">
+        <span class="callout-icon" aria-hidden="true">🔗</span>
+        <div>
+          <strong>Cross-Step Rule:</strong> Forgot the exact <strong>Sector</strong> and <strong>Storage Tier</strong> required for authentic records? Check your Field Notebook or click <a href="cloud-log.html" class="text-gold">Step 2 (Cloud Log)</a> and inspect <code>LOG-19</code>! Once filtered, read the 4 matching records in <strong>Shard order [1/4 → 4/4]</strong> to get your 4-digit <strong>Fragment 3 (Vault Sync Code)</strong>.
+        </div>
+      </div>
+
+      <!-- Filter controls -->
+      <div class="grid-4 mt-2" style="align-items:end;">
+        <div class="field-group">
+          <label class="field-label" for="filter-sector">Filter by Sector</label>
+          <select id="filter-sector" class="select">
+            <option value="ALL">All Sectors</option>
+            <option value="NORTH-7">NORTH-7</option>
+            <option value="SOUTH-2">SOUTH-2</option>
+            <option value="EAST-4">EAST-4</option>
+            <option value="WEST-9">WEST-9</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-tier">Filter by Storage Tier</label>
+          <select id="filter-tier" class="select">
+            <option value="ALL">All Tiers</option>
+            <option value="COLD-GLACIER">COLD-GLACIER</option>
+            <option value="WARM-CACHE">WARM-CACHE</option>
+            <option value="TEST-MOCK">TEST-MOCK</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="archive-search">Search Records</label>
+          <input id="archive-search" class="input" type="search" placeholder="Manifest, gift, seal…">
+        </div>
+        <div class="field-group">
+          <button type="button" class="btn btn-ghost" id="archive-reset-filters">Reset Filters</button>
+        </div>
+      </div>
+      <p class="payload-note mt-1" id="archive-count" role="status" aria-live="polite">Showing 12 of 12 archived records</p>
+    </section>
+
+    <!-- Archive Records Grid -->
+    <section class="section-gap" aria-label="Archived records">
+      <div class="archive-grid" id="archive-grid">
+        <!-- ARC-001 (decoy) -->
+        <article class="record-card" data-record data-sector="SOUTH-2" data-tier="COLD-GLACIER">
+          <div class="record-head">
+            <span class="record-id">ARC-001</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-18</span>
+          </div>
+          <h3 class="record-title">Southern Hemisphere Route Trial</h3>
+          <p class="record-desc">Old wind-pattern rehearsal over penguins. Contains a retired practice checksum.</p>
+          <div class="record-meta">
+            <span class="badge badge-muted">SOUTH-2</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [1/4]</span>
+            <strong class="text-muted">3</strong>
+          </div>
+        </article>
+
+        <!-- ARC-002 (decoy) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="WARM-CACHE">
+          <div class="record-head">
+            <span class="record-id">ARC-002</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-19</span>
+          </div>
+          <h3 class="record-title">Cookie Inventory Mirror</h3>
+          <p class="record-desc">Temporary warm-cache dump listing gingerbread supply crates for Workshop East.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-amber">WARM-CACHE</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [1/4]</span>
+            <strong class="text-muted">1</strong>
+          </div>
+        </article>
+
+        <!-- ARC-003 (AUTHENTIC 1/4 -> 8) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="COLD-GLACIER">
+          <div class="record-head">
+            <span class="record-id">ARC-003</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-20</span>
+          </div>
+          <h3 class="record-title">Sleigh Bell Telemetry Calibration</h3>
+          <p class="record-desc">Signed primary backup confirming harmonic beacon lock across the northern corridor.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-cyan">Vault Shard [1/4]</span>
+            <strong class="text-gold">8</strong>
+          </div>
+        </article>
+
+        <!-- ARC-004 (decoy) -->
+        <article class="record-card" data-record data-sector="EAST-4" data-tier="TEST-MOCK">
+          <div class="record-head">
+            <span class="record-id">ARC-004</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-20</span>
+          </div>
+          <h3 class="record-title">QA Mock Sleigh Payload</h3>
+          <p class="record-desc">Dummy fixture uploaded by an intern elf during sandbox testing. Safe to ignore.</p>
+          <div class="record-meta">
+            <span class="badge badge-muted">EAST-4</span>
+            <span class="badge badge-crimson">TEST-MOCK</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [2/4]</span>
+            <strong class="text-muted">0</strong>
+          </div>
+        </article>
+
+        <!-- ARC-005 (decoy) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="TEST-MOCK">
+          <div class="record-head">
+            <span class="record-id">ARC-005</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-21</span>
+          </div>
+          <h3 class="record-title">Staging Manifest Rehearsal</h3>
+          <p class="record-desc">Generated for load-testing the archive search bar. Not signed for production.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-crimson">TEST-MOCK</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [2/4]</span>
+            <strong class="text-muted">7</strong>
+          </div>
+        </article>
+
+        <!-- ARC-006 (AUTHENTIC 2/4 -> 4) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="COLD-GLACIER">
+          <div class="record-head">
+            <span class="record-id">ARC-006</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-21</span>
+          </div>
+          <h3 class="record-title">Missing Gift Manifest — Box #04</h3>
+          <p class="record-desc">Immutable cold-storage receipt for Gift Piece #02 before it was moved to the final vault.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-cyan">Vault Shard [2/4]</span>
+            <strong class="text-gold">4</strong>
+          </div>
+        </article>
+
+        <!-- ARC-007 (decoy) -->
+        <article class="record-card" data-record data-sector="WEST-9" data-tier="COLD-GLACIER">
+          <div class="record-head">
+            <span class="record-id">ARC-007</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-22</span>
+          </div>
+          <h3 class="record-title">Reindeer Vet Checkup Log</h3>
+          <p class="record-desc">Annual antler polish &amp; carrot nutrition summary. Every reindeer cleared for flight.</p>
+          <div class="record-meta">
+            <span class="badge badge-muted">WEST-9</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [3/4]</span>
+            <strong class="text-muted">5</strong>
+          </div>
+        </article>
+
+        <!-- ARC-008 (decoy) -->
+        <article class="record-card" data-record data-sector="EAST-4" data-tier="WARM-CACHE">
+          <div class="record-head">
+            <span class="record-id">ARC-008</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-22</span>
+          </div>
+          <h3 class="record-title">Aurora Wallpaper Archive</h3>
+          <p class="record-desc">Old workshop screen-saver images mirrored from the breakroom display wall.</p>
+          <div class="record-meta">
+            <span class="badge badge-muted">EAST-4</span>
+            <span class="badge badge-amber">WARM-CACHE</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [3/4]</span>
+            <strong class="text-muted">6</strong>
+          </div>
+        </article>
+
+        <!-- ARC-009 (AUTHENTIC 3/4 -> 2) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="COLD-GLACIER">
+          <div class="record-head">
+            <span class="record-id">ARC-009</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-22</span>
+          </div>
+          <h3 class="record-title">Polaris Relay Key Rotation</h3>
+          <p class="record-desc">Verified audit snapshot confirming the third sync digit locked ahead of Christmas Eve.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-cyan">Vault Shard [3/4]</span>
+            <strong class="text-gold">2</strong>
+          </div>
+        </article>
+
+        <!-- ARC-010 (decoy) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="WARM-CACHE">
+          <div class="record-head">
+            <span class="record-id">ARC-010</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-23</span>
+          </div>
+          <h3 class="record-title">Outdated Sleigh Parking Map</h3>
+          <p class="record-desc">Cached rooftop blueprint superseded by the 2026 chimney clearance update.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-amber">WARM-CACHE</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [4/4]</span>
+            <strong class="text-muted">0</strong>
+          </div>
+        </article>
+
+        <!-- ARC-011 (AUTHENTIC 4/4 -> 9 + Binary Next Route!) -->
+        <article class="record-card" data-record data-sector="NORTH-7" data-tier="COLD-GLACIER" style="border-color:var(--border-gold);">
+          <div class="record-head">
+            <span class="record-id">ARC-011</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-23</span>
+          </div>
+          <h3 class="record-title">Final Archive Lock Seal</h3>
+          <p class="record-desc">Authentic closing record carrying the fourth shard and the binary-encoded route to Step 4's Gift Vault.</p>
+          <div class="record-meta">
+            <span class="badge badge-gold">NORTH-7</span>
+            <span class="badge badge-emerald">COLD-GLACIER</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-cyan">Vault Shard [4/4]</span>
+            <strong class="text-gold">9</strong>
+          </div>
+          <div class="payload-box" style="margin-top:0.35rem;padding:0.7rem 0.85rem;">
+            <div class="payload-top" style="margin-bottom:0.35rem;">
+              <span class="payload-label" style="font-size:0.7rem;">VAULT_URI (8-bit Binary)</span>
+              <button type="button" class="btn btn-sm btn-ghost" style="min-height:28px;padding:0.15rem 0.55rem;font-size:0.72rem;" data-copy-target="step3-binary">Copy</button>
+            </div>
+            <code class="payload-code" id="step3-binary" style="font-size:0.78rem;line-height:1.5;">01100110 01101001 01101110 01100001 01101100
+00101110 01101000 01110100 01101101 01101100</code>
+          </div>
+        </article>
+
+        <!-- ARC-012 (decoy) -->
+        <article class="record-card" data-record data-sector="SOUTH-2" data-tier="TEST-MOCK">
+          <div class="record-head">
+            <span class="record-id">ARC-012</span>
+            <span class="mono text-muted" style="font-size:0.78rem;">2026-12-23</span>
+          </div>
+          <h3 class="record-title">Duplicate Tinsel Count Dump</h3>
+          <p class="record-desc">Automated stress-test export with randomized values. Marked for deletion.</p>
+          <div class="record-meta">
+            <span class="badge badge-muted">SOUTH-2</span>
+            <span class="badge badge-crimson">TEST-MOCK</span>
+          </div>
+          <div class="record-shard">
+            <span class="text-muted">Shard [4/4]</span>
+            <strong class="text-muted">1</strong>
+          </div>
+        </article>
+      </div>
+
+      <div id="archive-empty" class="record-empty mt-2" hidden>
+        No archived records match your current filters. Click <strong>Reset Filters</strong> to view all 12 entries.
+      </div>
+    </section>
+
+    <!-- Route Discovery to Step 4 -->
+    <section class="card card-gold section-gap" aria-labelledby="vault-route-heading">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="vault-route-heading">🚪 Proceed to the Final Gift Vault</h2>
+          <p class="card-subtitle">Convert the 10 binary bytes from the authentic lock seal record to ASCII text.</p>
+        </div>
+        <span class="badge badge-cyan">Final Node</span>
+      </div>
+
+      <form data-route-form data-target-step="4" novalidate>
+        <label class="field-label" for="route-input-step4">Enter the decoded Final Vault route</label>
+        <div class="route-form">
+          <input
+            id="route-input-step4"
+            class="input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="e.g. decoded-vault.html"
+            data-route-input
+          >
+          <button type="submit" class="btn btn-primary">Approach Gift Vault →</button>
+        </div>
+        <div class="feedback" role="status" aria-live="polite" data-route-feedback></div>
+      </form>
+      <p class="payload-note">
+        Binary tip: Each 8-bit group is one ASCII character (e.g., <code>01100001</code> = 97 = <code>a</code>). Make sure you saved <strong>Fragment 3 (4 digits)</strong> in your Field Notebook before proceeding!
+      </p>
+    </section>
+  </main>
+
+  <dialog id="notebook-dialog" class="notebook-dialog" aria-labelledby="nb-title">
+    <div class="dialog-head">
+      <h2 id="nb-title">📓 Investigator's Field Notebook</h2>
+      <button type="button" class="btn btn-sm btn-ghost" data-close-notebook aria-label="Close notebook">✕ Close</button>
+    </div>
+    <div class="dialog-body">
+      <p class="mt-0 mb-0" style="font-size:0.86rem;color:var(--text-secondary);">
+        Saved privately in your browser's local storage so you can carry clues from page to page.
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag1">Fragment 1 — Relay Codename (Step 1)</label>
+        <input id="nb-frag1" class="input" type="text" placeholder="6 letters from SIGNAL_MATCH initials">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag2">Fragment 2 — Beacon Passphrase (Step 2)</label>
+        <input id="nb-frag2" class="input" type="text" placeholder="Word decoded from SENSOR_ANOMALY logs">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag3">Fragment 3 — Vault Sync Code (Step 3)</label>
+        <input id="nb-frag3" class="input" type="text" placeholder="4-digit code from authentic archive shards">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-notes">Scratchpad (Audit Rules, Ciphers, Routes)</label>
+        <textarea id="nb-notes" class="textarea" placeholder="Record your decoded shards and audit findings…"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span id="nb-status" class="mono text-emerald" style="font-size:0.8rem;" role="status" aria-live="polite"></span>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="nb-clear-btn">Clear</button>
+        <button type="button" class="btn btn-sm btn-primary" id="nb-save-btn">Save Notes</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="route-overlay" class="route-overlay" role="status" aria-live="polite">
+    <div class="route-overlay-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="mono text-gold mb-0">Unsealing Approach to Final Gift Vault…</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Santa's Lost Gift · IoT &amp; Cloud Track · Stage 2: <em>The Forgotten North Pole Archive</em></p>
+      <p>Fictional self-contained CTF environment · Step 3 of 4</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/puzzles.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+.game-cipher *{box-sizing:border-box}
+.game-cipher{--ice:#7ff7e4;--red:#ff4d5e;--gold:#ffd166}
+.game-cipher{margin:0;min-height:70vh;color:#e8fbf8;font:1rem/1.6 'Courier Prime',monospace;background:#06121f}
+.game-cipher::before{content:"";position:absolute;inset:-40px 0 0;z-index:-2;background:linear-gradient(#7ff7e414 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,#7ff7e414 1px,transparent 1px) 0 0/40px 40px;animation:gamecipher-grid 4s linear infinite}
+.game-cipher::after{content:"";position:absolute;left:0;right:0;top:-20vh;height:20vh;pointer-events:none;background:linear-gradient(transparent,#7ff7e41c);animation:gamecipher-scan 7s linear infinite}
+@keyframes gamecipher-grid{to{transform:translateY(40px)}}@keyframes gamecipher-scan{to{transform:translateY(130vh)}}
+.game-cipher #snow{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.game-cipher .lights{display:flex;justify-content:space-around;border-top:2px solid #2f6b4f;overflow:hidden}
+.game-cipher .lights i{width:9px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 10px 2px currentColor;color:var(--red);animation:gamecipher-glow 1.6s ease-in-out infinite alternate}
+.game-cipher .lights i:nth-child(3n){background:var(--gold);color:var(--gold);animation-delay:.5s}
+.game-cipher .lights i:nth-child(3n+1){background:var(--ice);color:var(--ice);animation-delay:1s}
+@keyframes gamecipher-glow{to{opacity:.3}}
+.game-cipher header,.game-cipher main{max-width:44rem;margin:auto;padding:1rem}
+.game-cipher header,.game-cipher nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.game-cipher header{justify-content:space-between}
+.game-cipher a{color:var(--ice)}.game-cipher h1,.game-cipher h2,.game-cipher .brand{font-family:'Mountains of Christmas',cursive;line-height:1.2}
+.game-cipher h1{color:var(--gold);text-shadow:0 0 14px #ffd16666}
+.game-cipher .brand{font-size:1.8rem;text-decoration:none;color:#fff;text-shadow:2px 0 var(--red),-2px 0 var(--ice)}
+.game-cipher .letter,.game-cipher form:not(nav form){animation:gamecipher-rise .6s ease-out both}
+@keyframes gamecipher-rise{from{opacity:0;transform:translateY(18px)}}
+.game-cipher .letter{background:#0b1d31ee;padding:1.5rem;border:1px solid var(--ice);border-top:6px solid var(--red);border-radius:6px;box-shadow:0 0 30px #7ff7e433}
+.game-cipher .letter form{animation:none}
+.game-cipher .cipher{word-break:break-all;background:#020a12;color:var(--ice);border:1px dashed var(--ice);padding:1rem;user-select:all;animation:gamecipher-pulse 2.5s infinite alternate}
+@keyframes gamecipher-pulse{to{box-shadow:0 0 22px #7ff7e477}}
+.game-cipher .stack{display:grid;gap:.8rem}.game-cipher label{display:grid}
+.game-cipher input{font:inherit;padding:.6rem;background:#020a12;color:#fff;border:1px solid #4c7f8c;border-radius:4px;min-width:0;width:100%}
+.game-cipher input:focus{border-color:var(--ice);box-shadow:0 0 12px #7ff7e488}
+.game-cipher fieldset{border:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-bottom:1rem}
+.game-cipher .slot{text-align:center;font-size:1.6rem}
+.game-cipher button,.game-cipher .button{font:700 1rem 'Courier Prime',monospace;background:#c7263a;color:#fff;border:0;border-radius:4px;padding:.7rem 1.2rem;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s,box-shadow .15s}
+.game-cipher button:hover,.game-cipher .button:hover{transform:translateY(-2px);box-shadow:0 0 18px var(--red)}
+.game-cipher .link{background:none;text-decoration:underline;padding:0}
+.game-cipher :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.game-cipher .error{background:#3a0d16;border:1px solid var(--red);padding:.7rem;animation:gamecipher-shake .4s}
+@keyframes gamecipher-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.game-cipher .scroll{overflow-x:auto}.game-cipher table{width:100%;border-collapse:collapse;background:#0b1d31dd}.game-cipher th,.game-cipher td{text-align:left;padding:.5rem;border-bottom:1px solid #24505c}
+.game-cipher tr:nth-child(2) td{color:var(--gold);font-weight:700}
+@media(prefers-reduced-motion:reduce){.game-cipher *,.game-cipher *::before,.game-cipher *::after{animation:none!important}}
+
+.game-cipher .rails{position:absolute;left:0;right:0;bottom:0;height:260px;z-index:-1;pointer-events:none;opacity:.4;background:url(./rails.svg) repeat-x bottom/480px 260px}
+.game-cipher .train{position:absolute;left:0;bottom:130px;width:360px;height:100px;z-index:-1;pointer-events:none;opacity:.75;background:url(./train.svg) no-repeat;animation:gamecipher-chug 24s linear infinite}
+@keyframes gamecipher-chug{from{transform:translateX(-380px)}to{transform:translateX(calc(72rem + 20px))}}
+
+/* The game sits in a panel of the hub instead of filling the window. */
+.game-cipher{position:relative;isolation:isolate;overflow:hidden;border-radius:1.5rem;padding-bottom:17rem}
+.game-cipher main{padding-top:1.5rem}
+.game-cipher h1{font-size:2rem;margin:0 0 1rem}.game-cipher h2{font-size:1.5rem;margin:1.5rem 0 .5rem}.game-cipher p{margin:0 0 1rem}

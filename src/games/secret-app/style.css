@@ -1,0 +1,306 @@
+/* The only file with colours, fonts and corner sizes. To match the hub's theme, change the values here. */
+.game-app {
+  --sl-paper: #e4edf3; /* airmail paper */
+  --sl-surface: #f8fbfd;
+  --sl-line: #b4c7d3;
+  --sl-ink: #14302a;
+  --sl-ink-soft: #45605a;
+  --sl-red: #b3202a;
+  --sl-red-deep: #8a1620;
+  --sl-pine: #1f5c3d;
+  --sl-pine-deep: #123a27;
+  --sl-gold: #e0ae3f;
+  --sl-on-dark: #ffffff;
+
+  --sl-night-top: #0e2338;
+  --sl-night-low: #3b6480;
+  --sl-snow: #f4f9fc;
+  --sl-snow-shade: #cfdfe9;
+  --sl-snow-deep: #a9c1d0;
+  --sl-coal: #1c2628;
+  --sl-carrot: #e27a2c;
+  --sl-wood: #7a4e2d;
+  --sl-wood-light: #a8713f;
+  --sl-wood-dark: #553419;
+
+  --sl-font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-display: 'Avenir Next Condensed', 'Roboto Condensed', sans-serif-condensed, 'Arial Narrow', 'Bahnschrift', sans-serif;
+  --sl-font-code: ui-monospace, 'Cascadia Mono', Menlo, 'Roboto Mono', monospace;
+  --sl-corner: 6px;
+  --sl-corner-big: 18px;
+}
+
+
+
+.game-app * { box-sizing: border-box; }
+.game-app { height: 100%; }
+.game-app {
+  margin: 0;
+  font: 1rem/1.5 var(--sl-font-body);
+  color: var(--sl-ink);
+  background: var(--sl-paper);
+  -webkit-text-size-adjust: 100%;
+}
+.game-app h1, .game-app h2, .game-app h3, .game-app p, .game-app ol, .game-app ul { margin: 0; }
+.game-app h1, .game-app h2, .game-app h3 { font-family: var(--sl-font-display); line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
+.game-app button, .game-app input { font: inherit; color: inherit; }
+.game-app :focus-visible { outline: 3px solid var(--sl-gold); outline-offset: 2px; }
+
+.game-app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--sl-corner);
+  background: var(--sl-red);
+  color: var(--sl-on-dark);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.game-app .btn:hover { background: var(--sl-red-deep); }
+.game-app .btn:disabled { opacity: 0.6; cursor: default; }
+.game-app .btn.quiet { background: none; color: var(--sl-pine); box-shadow: inset 0 0 0 2px var(--sl-pine); }
+.game-app .btn.quiet:hover { background: var(--sl-pine); color: var(--sl-on-dark); }
+
+.game-app .ask { display: grid; gap: 8px; }
+.game-app .ask label { font-weight: 650; }
+.game-app .ask .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-app .ask input {
+  flex: 1 1 180px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--sl-line);
+  border-radius: var(--sl-corner);
+  background: var(--sl-on-dark);
+  color: var(--sl-ink);
+  font-family: var(--sl-font-code);
+}
+.game-app .problem { color: var(--sl-red-deep); font-weight: 600; }
+
+/* An airmail slip: striped edge, plain inside. */
+.game-app .slip {
+  padding: 8px;
+  border-radius: var(--sl-corner);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--sl-red) 0 12px, var(--sl-surface) 12px 20px,
+    var(--sl-pine) 20px 32px, var(--sl-surface) 32px 40px
+  );
+}
+.game-app .slip > div { display: grid; gap: 12px; padding: 20px; background: var(--sl-surface); color: var(--sl-ink); }
+.game-app .slip output {
+  display: block;
+  padding: 12px;
+  background: var(--sl-paper);
+  font: 700 clamp(1.05rem, 5vw, 1.4rem)/1.3 var(--sl-font-code);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.game-app .slip .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.game-app .soft { color: var(--sl-ink-soft); }
+
+.game-app .centre { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+.game-app .centre > * { width: min(100%, 440px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-app *, .game-app *::before, .game-app *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+.game-app { background: var(--sl-night-low); }
+
+.game-app .night {
+  position: relative;
+  height: 100%;
+  min-height: 560px;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  background: linear-gradient(var(--sl-night-top), var(--sl-night-low) 75%);
+  color: var(--sl-snow);
+}
+.game-app .night header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 14px 18px 0;
+}
+.game-app .night h1 { font-size: 1.35rem; }
+.game-app .flakes { display: flex; gap: 6px; margin-left: auto; }
+.game-app .flakes i { width: 13px; height: 13px; border: 2px solid var(--sl-snow-deep); rotate: 45deg; }
+.game-app .flakes .lit { background: var(--sl-gold); border-color: var(--sl-gold); }
+
+/* Frosty's words sit above him, with a tail pointing down at his hat. */
+.game-app .speech {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: min(calc(100% - 28px), 540px);
+  min-height: 118px;
+  margin-top: 12px;
+  padding: 12px 18px;
+  border-radius: var(--sl-corner-big);
+  background: var(--sl-snow);
+  color: var(--sl-ink);
+}
+.game-app .speech::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 56%;
+  border: solid transparent;
+  border-width: 12px 11px 0;
+  border-top-color: var(--sl-snow);
+}
+.game-app .clue { font: 600 1.15rem/1.3 var(--sl-font-display); }
+.game-app .chatter { margin-top: 4px; color: var(--sl-ink-soft); }
+
+.game-app .frosty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.game-app .hill { fill: var(--sl-snow); }
+.game-app .hill.back { fill: var(--sl-snow-deep); }
+.game-app .tree { fill: var(--sl-pine-deep); }
+.game-app .snow { fill: var(--sl-on-dark); stroke: var(--sl-snow-shade); stroke-width: 2; }
+.game-app .shade { fill: var(--sl-snow-shade); }
+.game-app .shadow { fill: var(--sl-snow-deep); }
+.game-app .coal, .game-app .felt { fill: var(--sl-coal); }
+.game-app .band, .game-app .wool { fill: var(--sl-red); }
+.game-app .stripe { stroke: var(--sl-gold); stroke-width: 5; }
+.game-app .carrot { fill: var(--sl-carrot); }
+.game-app .arm { stroke: var(--sl-wood-dark); stroke-width: 6; stroke-linecap: round; fill: none; }
+.game-app .post { fill: var(--sl-wood-dark); }
+.game-app .plank { fill: var(--sl-wood); }
+.game-app .board text { fill: var(--sl-snow); text-anchor: middle; font-family: var(--sl-font-display); }
+.game-app .board .head { font-size: 11px; }
+.game-app .board .rate { font-size: 22px; font-weight: 700; }
+
+.game-app .touch { fill: transparent; }
+.game-app .piece { cursor: pointer; transform-box: fill-box; transform-origin: 50% 80%; transition: transform 0.15s; outline: none; }
+.game-app .piece:focus-visible { filter: drop-shadow(0 0 4px var(--sl-gold)) drop-shadow(0 0 4px var(--sl-gold)); }
+.game-app .piece.pressed { transform: scale(0.92); }
+.game-app .piece.hat { transform-origin: 90% 100%; }
+/* The hat lifts slowly while it is held: the one clue that holding is different from tapping. */
+.game-app .piece.hat.pressed { transform: rotate(16deg) translateY(-8px); transition: transform 1.5s ease-out; }
+
+.game-app .snowfall {
+  position: absolute;
+  inset: -249px 0 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    radial-gradient(circle at 23px 41px, var(--sl-snow) 1.7px, transparent 2.2px),
+    radial-gradient(circle at 97px 12px, var(--sl-snow) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 151px 88px, var(--sl-snow) 1.5px, transparent 2.0px),
+    radial-gradient(circle at 204px 37px, var(--sl-snow) 1px, transparent 1.5px),
+    radial-gradient(circle at 61px 133px, var(--sl-snow) 1px, transparent 1.5px),
+    radial-gradient(circle at 118px 176px, var(--sl-snow) 1.8px, transparent 2.3px),
+    radial-gradient(circle at 187px 149px, var(--sl-snow) 1.1px, transparent 1.6px),
+    radial-gradient(circle at 14px 198px, var(--sl-snow) 1.3px, transparent 1.8px),
+    radial-gradient(circle at 231px 206px, var(--sl-snow) 1.6px, transparent 2.1px),
+    radial-gradient(circle at 76px 229px, var(--sl-snow) 1px, transparent 1.5px);
+  background-size: 249px 249px;
+  animation: gameapp-fall 14s linear infinite;
+}
+@keyframes gameapp-fall { to { transform: translateY(249px); } }
+
+.game-app .won {
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  max-width: 430px;
+  margin-inline: auto;
+}
+@media (min-width: 900px) { .game-app .won { right: 28px; bottom: auto; left: auto; top: 200px; width: 360px; } }
+
+.game-app .bench {
+  display: grid;
+  gap: 24px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+.game-app .bench h1 { font-size: 1.9rem; }
+.game-app .bench h2 { margin-bottom: 8px; font-size: 1.35rem; }
+.game-app .box-side { display: grid; gap: 16px; align-content: start; }
+
+.game-app .log ol { display: grid; gap: 6px; padding-left: 1.6em; }
+.game-app .log li::marker { color: var(--sl-red); font: 700 1.1rem var(--sl-font-display); }
+
+.game-app .post ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+.game-app .post a { color: var(--sl-red-deep); font-weight: 650; }
+
+/* A perforated stamp: round bites along every edge. */
+.game-app .stamp {
+  padding: 9px;
+  background: var(--sl-on-dark);
+  --bites: radial-gradient(circle at center, transparent 4px, black 4.5px) 0 0 / 13px 13px round;
+  --middle: linear-gradient(black, black) center / calc(100% - 13px) calc(100% - 13px) no-repeat;
+  -webkit-mask: var(--middle), var(--bites);
+  mask: var(--middle), var(--bites);
+}
+.game-app .stamp > div {
+  display: grid;
+  gap: 1px;
+  height: 100%;
+  align-content: start;
+  padding: 8px 10px;
+  color: var(--sl-on-dark);
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.game-app .stamp b { font: 700 3.4rem/1 var(--sl-font-display); }
+.game-app .stamp strong { font-size: 0.95rem; }
+.game-app .stamp .zone { justify-self: end; font-weight: 650; }
+.game-app .zone-N > div { background: var(--sl-red); }
+.game-app .zone-E > div { background: var(--sl-pine); }
+.game-app .zone-S > div { background: var(--sl-wood); }
+.game-app .zone-W > div { background: var(--sl-night-top); }
+
+.game-app .lockbox { display: block; width: min(100%, 320px); margin: 0 auto; overflow: visible; }
+.game-app .lockbox .body, .game-app .lid path:first-child { fill: var(--sl-wood-light); }
+.game-app .grain { stroke: var(--sl-wood); stroke-width: 2; }
+.game-app .lockbox .strap { fill: var(--sl-pine-deep); }
+.game-app .plate { fill: var(--sl-gold); }
+.game-app .hole { fill: var(--sl-wood-dark); }
+.game-app .glow { fill: var(--sl-gold); opacity: 0; transition: opacity 0.6s 0.3s; }
+.game-app .lid { transform-box: fill-box; transform-origin: 0 100%; transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.game-app .lockbox.open { margin-top: 56px; }
+.game-app .open .lid { transform: rotate(-24deg); }
+.game-app .open .glow { opacity: 0.8; }
+.game-app .rattle { animation: gameapp-rattle 0.4s; }
+@keyframes gameapp-rattle { 20%, 60% { transform: translateX(-5px) rotate(-1deg); } 40%, 80% { transform: translateX(5px) rotate(1deg); } }
+
+@media (min-width: 820px) {
+  .game-app .bench { grid-template-columns: 340px 1fr; column-gap: 40px; padding: 24px 28px 36px; }
+  .game-app .bench header, .game-app .bench .post { grid-column: 1 / -1; }
+  .game-app .post ul { grid-template-columns: repeat(8, 1fr); gap: 8px; }
+  .game-app .post .stamp > div { padding: 8px; }
+}
+
+/* The game sits in a panel of the hub instead of filling the window. */
+.game-app{overflow:hidden;border-radius:1.5rem;height:auto;min-height:0}
+.game-app .night{height:min(88vh,820px)}
+.game-app .slip a.btn{color:var(--sl-on-dark)}
+.game-app ol{list-style:decimal}
+.game-app{background:var(--sl-paper)}

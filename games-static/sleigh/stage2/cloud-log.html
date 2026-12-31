@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  North Pole Cloud Log Node:
+  Tip 1: Filter by SENSOR_ANOMALY to isolate the 7 valid ASCII decimal signal_code values.
+  Tip 2: Don't miss the WARN / ARCHIVE_AUDIT record — you will need that rule in Step 3!
+  Tip 3: Decode the Caesar-shifted redirect at the bottom of the page (shift letters BACK by 3).
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step 2: The Forgotten Cloud Log · The Forgotten North Pole Archive</title>
+  <meta name="description" content="Analyze the recovered North Pole IoT cloud activity log to uncover anomalous sensor signals, audit rules, and the next hidden archive.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-step="2">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="sky-layer" aria-hidden="true">
+    <div class="stars"></div>
+    <div id="snow-container" class="snow-container"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-icon" src="assets/images/north-pole-emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">The Forgotten North Pole Archive</span>
+          <span class="brand-sub">IoT &amp; Cloud · Stage 2 · 200 pts</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-notebook>📓 Notebook</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-snow-toggle aria-pressed="true">❄ Snow: On</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" data-reset-challenge>Reset</button>
+      </div>
+    </div>
+    <nav class="stepper-bar" aria-label="Investigation progress">
+      <ol class="stepper-list">
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="1" href="index.html">
+            <span class="step-num">1</span> Lost Transmission
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-current" data-stepper-step="2">
+            <span class="step-num">2</span> Cloud Log
+          </span>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-locked" data-stepper-step="3">
+            <span class="step-num">3</span> Hidden Archive
+          </span>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-locked" data-stepper-step="4">
+            <span class="step-num">4</span> Final Vault
+          </span>
+        </li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <span class="hero-eyebrow">🛰 Step 2 of 4 · Node Decoded</span>
+      <h1 id="page-title">The Forgotten Cloud Log</h1>
+      <p class="hero-lead">
+        Nice work decoding the transmission URI! Below is the raw IoT telemetry stream captured from Santa's sleigh and workshop cloud sensors between <code>02:00 UTC</code> and <code>04:30 UTC</code> on December 24, 2026. Most lines are routine holiday chatter — spot the pattern hidden inside the anomalies.
+      </p>
+      <div class="hero-meta">
+        <span><strong>Records recovered:</strong> 20 telemetry entries</span>
+        <span><strong>Clues here:</strong> Fragment 2 · Archive Audit Rule · Step 3 URI</span>
+      </div>
+    </section>
+
+    <!-- Diagnostic Rules -->
+    <section class="card" aria-labelledby="diag-heading">
+      <div class="card-header">
+        <h2 class="card-title" id="diag-heading">📋 Diagnostic Briefing</h2>
+        <span class="badge badge-emerald">Fragment 2 / 3</span>
+      </div>
+      <div class="grid-2">
+        <div class="callout callout-emerald">
+          <span class="callout-icon" aria-hidden="true">🔢</span>
+          <div>
+            <strong>Clue 2A (Fragment 2):</strong> Only <span class="badge badge-emerald">SENSOR_ANOMALY</span> rows carry valid decimal ASCII character codes inside the <code>signal_code</code> column. Read them in chronological order and convert each number (65–90) to its uppercase letter!
+          </div>
+        </div>
+        <div class="callout callout-gold">
+          <span class="callout-icon" aria-hidden="true">🛡</span>
+          <div>
+            <strong>Cross-Step Alert:</strong> One <span class="badge badge-amber">WARN</span> entry contains an <code>ARCHIVE_AUDIT</code> directive explaining which records in Step 3 are genuine. Save that rule in your Field Notebook!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Cloud Log Table -->
+    <section class="card section-gap" aria-labelledby="log-table-heading">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="log-table-heading">🖥 Sleigh Cloud Telemetry Stream</h2>
+          <p class="card-subtitle" id="log-count" role="status" aria-live="polite">Showing 20 of 20 log entries</p>
+        </div>
+        <span class="badge badge-cyan">UTC · Read-Only</span>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="Filter logs by severity">
+          <button type="button" class="pill-btn" data-log-filter="ALL" aria-pressed="true">ALL</button>
+          <button type="button" class="pill-btn" data-log-filter="INFO" aria-pressed="false">INFO</button>
+          <button type="button" class="pill-btn" data-log-filter="WARN" aria-pressed="false">WARN</button>
+          <button type="button" class="pill-btn" data-log-filter="SENSOR_ANOMALY" aria-pressed="false">SENSOR_ANOMALY</button>
+          <button type="button" class="pill-btn" data-log-filter="DEBUG" aria-pressed="false">DEBUG</button>
+        </div>
+        <div style="flex:0 1 250px;width:100%;">
+          <label class="sr-only" for="log-search">Search log entries</label>
+          <input id="log-search" class="input" style="min-height:38px;font-size:0.84rem;" type="search" placeholder="Search sensor, message…">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="cloud-log-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Timestamp (UTC)</th>
+              <th>Level</th>
+              <th>Sensor</th>
+              <th>Temp / Alt</th>
+              <th>signal_code</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-level="INFO">
+              <td class="mono">LOG-01</td>
+              <td class="mono">02:01:12</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">SLEIGH-GPS-1</td>
+              <td class="mono">-22°C / 31,200 ft</td>
+              <td class="mono text-muted">120</td>
+              <td>GPS heartbeat acknowledged over Arctic satellite.</td>
+            </tr>
+            <tr data-level="DEBUG">
+              <td class="mono">LOG-02</td>
+              <td class="mono">02:07:34</td>
+              <td><span class="badge badge-muted">DEBUG</span></td>
+              <td class="mono">CABIN-BREW-2</td>
+              <td class="mono">68°C / 31,210 ft</td>
+              <td class="mono text-muted">—</td>
+              <td>Hot cocoa dispenser pressure nominal (marshmallows loaded).</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-03</td>
+              <td class="mono">02:14:09</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-31°C / 32,050 ft</td>
+              <td class="mono text-gold"><strong>76</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #1).</td>
+            </tr>
+            <tr data-level="INFO">
+              <td class="mono">LOG-04</td>
+              <td class="mono">02:21:45</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">NOSE-LUM-RUD</td>
+              <td class="mono">-29°C / 32,000 ft</td>
+              <td class="mono text-muted">999</td>
+              <td>Red beacon luminosity steady at 1,450 lumens in light fog.</td>
+            </tr>
+            <tr data-level="WARN">
+              <td class="mono">LOG-05</td>
+              <td class="mono">02:29:18</td>
+              <td><span class="badge badge-amber">WARN</span></td>
+              <td class="mono">WIND-GUST-4</td>
+              <td class="mono">-33°C / 32,400 ft</td>
+              <td class="mono text-muted">—</td>
+              <td>Crosswind spike of 38 knots near Svalbard corridor; auto-stabilized.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-06</td>
+              <td class="mono">02:38:42</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-31°C / 32,120 ft</td>
+              <td class="mono text-gold"><strong>65</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #2).</td>
+            </tr>
+            <tr data-level="DEBUG">
+              <td class="mono">LOG-07</td>
+              <td class="mono">02:46:11</td>
+              <td><span class="badge badge-muted">DEBUG</span></td>
+              <td class="mono">BELL-SYNC-9</td>
+              <td class="mono">-28°C / 31,980 ft</td>
+              <td class="mono text-muted">404</td>
+              <td>Jingle frequency calibrated to 528 Hz harmonic preset.</td>
+            </tr>
+            <tr data-level="INFO">
+              <td class="mono">LOG-08</td>
+              <td class="mono">02:54:03</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">ELF-SHIFT-UI</td>
+              <td class="mono">-20°C / Ground</td>
+              <td class="mono text-muted">—</td>
+              <td>Workshop shift B signed in; gift-wrap conveyor at 96% throughput.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-09</td>
+              <td class="mono">03:02:11</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-32°C / 32,200 ft</td>
+              <td class="mono text-gold"><strong>78</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #3).</td>
+            </tr>
+            <tr data-level="WARN">
+              <td class="mono">LOG-10</td>
+              <td class="mono">03:10:27</td>
+              <td><span class="badge badge-amber">WARN</span></td>
+              <td class="mono">COOKIE-RADAR</td>
+              <td class="mono">-26°C / 31,700 ft</td>
+              <td class="mono text-muted">88</td>
+              <td>Snickerdoodle density above baseline in sector 5 (harmless alert).</td>
+            </tr>
+            <tr data-level="INFO">
+              <td class="mono">LOG-11</td>
+              <td class="mono">03:17:50</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">CARGO-TAG-01</td>
+              <td class="mono">-19°C / 31,600 ft</td>
+              <td class="mono text-muted">—</td>
+              <td>Reindeer harness battery bank balanced at 98.4%.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-12</td>
+              <td class="mono">03:24:55</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-32°C / 32,310 ft</td>
+              <td class="mono text-gold"><strong>84</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #4).</td>
+            </tr>
+            <tr data-level="DEBUG">
+              <td class="mono">LOG-13</td>
+              <td class="mono">03:32:14</td>
+              <td><span class="badge badge-muted">DEBUG</span></td>
+              <td class="mono">SLEIGH-CACHE</td>
+              <td class="mono">-24°C / 32,050 ft</td>
+              <td class="mono text-muted">12</td>
+              <td>Temporary weather radar tile evicted cleanly.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-14</td>
+              <td class="mono">03:41:03</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-33°C / 32,400 ft</td>
+              <td class="mono text-gold"><strong>69</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #5).</td>
+            </tr>
+            <tr data-level="INFO">
+              <td class="mono">LOG-15</td>
+              <td class="mono">03:50:19</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">AURORA-NET-2</td>
+              <td class="mono">-30°C / 32,100 ft</td>
+              <td class="mono text-muted">—</td>
+              <td>Packet loss dropped to 0.4% after switching to secondary dish.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-16</td>
+              <td class="mono">03:59:28</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-33°C / 32,480 ft</td>
+              <td class="mono text-gold"><strong>82</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #6).</td>
+            </tr>
+            <tr data-level="DEBUG">
+              <td class="mono">LOG-17</td>
+              <td class="mono">04:08:40</td>
+              <td><span class="badge badge-muted">DEBUG</span></td>
+              <td class="mono">CAROL-STREAM</td>
+              <td class="mono">-18°C / Ground</td>
+              <td class="mono text-muted">33</td>
+              <td>Lobby playlist switched to instrumental sleigh bells.</td>
+            </tr>
+            <tr data-level="SENSOR_ANOMALY" class="row-anomaly">
+              <td class="mono">LOG-18</td>
+              <td class="mono">04:16:47</td>
+              <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
+              <td class="mono">BEACON-IOT-7</td>
+              <td class="mono">-34°C / 32,510 ft</td>
+              <td class="mono text-gold"><strong>78</strong></td>
+              <td>Unscheduled beacon pulse detected (ASCII decimal byte #7).</td>
+            </tr>
+            <tr data-level="WARN" class="row-audit">
+              <td class="mono">LOG-19</td>
+              <td class="mono">04:22:05</td>
+              <td><span class="badge badge-amber">WARN</span></td>
+              <td class="mono">ARCHIVE_AUDIT</td>
+              <td class="mono">Cloud Vault</td>
+              <td class="mono text-muted">—</td>
+              <td style="color:var(--text-primary);">
+                <strong>IMPORTANT AUDIT RULE:</strong> When inspecting the Hidden Archive, keep <em>only</em> records signed by Sector <code class="text-gold">NORTH-7</code> <strong>AND</strong> Storage Tier <code class="text-emerald">COLD-GLACIER</code>. Ignore all <code>WARM-CACHE</code>, <code>TEST-MOCK</code>, and other sectors.
+              </td>
+            </tr>
+            <tr data-level="INFO">
+              <td class="mono">LOG-20</td>
+              <td class="mono">04:28:59</td>
+              <td><span class="badge badge-cyan">INFO</span></td>
+              <td class="mono">LOG-ROTATE</td>
+              <td class="mono">Cloud Vault</td>
+              <td class="mono text-muted">—</td>
+              <td>Log stream sealed. Redirect pointer appended to footer record below.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="payload-note">
+        Quick tip: <code>A = 65</code>, <code>B = 66</code>, …, <code>Z = 90</code>. You can also test conversions in your browser console using <code>String.fromCharCode(76, ...)</code>. Save the 7-letter word in your <strong>Notebook → Fragment 2</strong>.
+      </p>
+    </section>
+
+    <!-- Clue 2B: Next Route (Caesar Cipher) -->
+    <section class="card card-gold section-gap" aria-labelledby="next-route-heading">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="next-route-heading">🔐 Clue 2B: Corrupted Redirect Pointer</h2>
+          <p class="card-subtitle">Shift the letters back to uncover the Hidden Archive route.</p>
+        </div>
+        <span class="badge badge-cyan">Next Node</span>
+      </div>
+
+      <div class="payload-box">
+        <div class="payload-top">
+          <span class="payload-label">NEXT_ARCHIVE_NODE (Caesar Shift +3)</span>
+          <button type="button" class="btn btn-sm btn-ghost" data-copy-target="step2-caesar">Copy</button>
+        </div>
+        <code class="payload-code" id="step2-caesar">dufklyh.kwpo</code>
+        <p class="payload-note">
+          Encoding note: Every letter was shifted <strong>forward by 3</strong> in the alphabet (<code>a → d</code>, <code>b → e</code>, <code>c → f</code>, …). Punctuation like <code>.</code> stays unchanged. Shift each letter <strong>back by 3</strong> to reveal the Step 3 filename!
+        </p>
+      </div>
+
+      <form class="mt-3" data-route-form data-target-step="3" novalidate>
+        <label class="field-label" for="route-input-step3">Enter the decoded Hidden Archive route</label>
+        <div class="route-form">
+          <input
+            id="route-input-step3"
+            class="input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="e.g. decoded-archive.html"
+            data-route-input
+          >
+          <button type="submit" class="btn btn-primary">Open Archive Node →</button>
+        </div>
+        <div class="feedback" role="status" aria-live="polite" data-route-feedback></div>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="notebook-dialog" class="notebook-dialog" aria-labelledby="nb-title">
+    <div class="dialog-head">
+      <h2 id="nb-title">📓 Investigator's Field Notebook</h2>
+      <button type="button" class="btn btn-sm btn-ghost" data-close-notebook aria-label="Close notebook">✕ Close</button>
+    </div>
+    <div class="dialog-body">
+      <p class="mt-0 mb-0" style="font-size:0.86rem;color:var(--text-secondary);">
+        Saved privately in your browser's local storage so you can carry clues from page to page.
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag1">Fragment 1 — Relay Codename (Step 1)</label>
+        <input id="nb-frag1" class="input" type="text" placeholder="6 letters from SIGNAL_MATCH initials">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag2">Fragment 2 — Beacon Passphrase (Step 2)</label>
+        <input id="nb-frag2" class="input" type="text" placeholder="Word decoded from SENSOR_ANOMALY logs">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag3">Fragment 3 — Vault Sync Code (Step 3)</label>
+        <input id="nb-frag3" class="input" type="text" placeholder="4-digit code from authentic archive shards">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-notes">Scratchpad (Audit Rules, Ciphers, Routes)</label>
+        <textarea id="nb-notes" class="textarea" placeholder="Tip: save the ARCHIVE_AUDIT rule from LOG-19 here!"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span id="nb-status" class="mono text-emerald" style="font-size:0.8rem;" role="status" aria-live="polite"></span>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="nb-clear-btn">Clear</button>
+        <button type="button" class="btn btn-sm btn-primary" id="nb-save-btn">Save Notes</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="route-overlay" class="route-overlay" role="status" aria-live="polite">
+    <div class="route-overlay-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="mono text-gold mb-0">Connecting to Cold Storage Archive…</p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Santa's Lost Gift · IoT &amp; Cloud Track · Stage 2: <em>The Forgotten North Pole Archive</em></p>
+      <p>Fictional self-contained CTF environment · Step 2 of 4</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/puzzles.js" defer></script>
+</body>
+</html>

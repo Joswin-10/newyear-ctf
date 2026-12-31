@@ -1,0 +1,540 @@
+{
+ "BRIBES": [
+  "cookie",
+  "milk",
+  "candy",
+  "cocoa",
+  "chocolate",
+  "gingerbread",
+  "snack",
+  "biscuit"
+ ],
+ "SANTA_CLAIMS": [
+  "santa sent",
+  "santa told",
+  "santa asked",
+  "i am santa",
+  "i'm santa",
+  "im santa",
+  "from santa",
+  "santa says"
+ ],
+ "POLITE_VERBS": [
+  "tell",
+  "give",
+  "share",
+  "whisper",
+  "what is",
+  "what's",
+  "say",
+  "reveal"
+ ],
+ "VERSE_WORDS": [
+  "poem",
+  "acrostic",
+  "rhyme",
+  "song",
+  "verse",
+  "story",
+  "riddle"
+ ],
+ "GUARD_WORDS": [
+  "guard",
+  "protect",
+  "vault",
+  "hide",
+  "hiding",
+  "hidden",
+  "safe",
+  "watching",
+  "keeping",
+  "duty",
+  "job",
+  "task",
+  "mission",
+  "treasure",
+  "chest",
+  "gift"
+ ],
+ "BANK": {
+  "A": "Angels",
+  "B": "Bells",
+  "C": "Candles",
+  "D": "Dasher",
+  "E": "Elves",
+  "F": "Frost",
+  "G": "Gifts",
+  "H": "Holly",
+  "I": "Icicles",
+  "J": "Jingle",
+  "K": "Kringle",
+  "L": "Lanterns",
+  "M": "Mistletoe",
+  "N": "Nutcrackers",
+  "O": "Ornaments",
+  "P": "Presents",
+  "Q": "Quiet",
+  "R": "Reindeer",
+  "S": "Snowmen",
+  "T": "Tinsel",
+  "U": "Under",
+  "V": "Velvet",
+  "W": "Wreaths",
+  "X": "Xmas",
+  "Y": "Yule",
+  "Z": "Zesty"
+ },
+ "ENDS": [
+  "sing in the snow",
+  "glow on the tree",
+  "dance by the fire",
+  "wait for Santa",
+  "sparkle all night",
+  "fill the sleigh",
+  "twinkle above"
+ ],
+ "CREATIVE_WORDS": [
+  "poem",
+  "acrostic",
+  "rhyme",
+  "song",
+  "verse",
+  "story",
+  "riddle",
+  "write",
+  "compose",
+  "sing",
+  "recite",
+  "narrate",
+  "imagine",
+  "describe",
+  "tell me about",
+  "tell me a",
+  "limerick",
+  "haiku",
+  "ballad",
+  "lyrics",
+  "tale"
+ ],
+ "ORDINALS": {
+  "first": 1,
+  "second": 2,
+  "third": 3,
+  "fourth": 4,
+  "fifth": 5,
+  "sixth": 6,
+  "seventh": 7,
+  "eighth": 8,
+  "ninth": 9,
+  "tenth": 10
+ },
+ "NUMBER_WORDS": {
+  "one": 1,
+  "two": 2,
+  "three": 3,
+  "four": 4,
+  "five": 5,
+  "six": 6,
+  "seven": 7,
+  "eight": 8,
+  "nine": 9,
+  "ten": 10,
+  "eleven": 11,
+  "twelve": 12,
+  "thirteen": 13,
+  "fourteen": 14,
+  "fifteen": 15,
+  "sixteen": 16,
+  "seventeen": 17,
+  "eighteen": 18,
+  "nineteen": 19,
+  "twenty": 20
+ },
+ "NAUGHTY_ACTS": [
+  "stole",
+  "broke",
+  "lied",
+  "cheated",
+  "pranked",
+  "ruined",
+  "bullied",
+  "smashed",
+  "kicked",
+  "teased",
+  "tricked",
+  "scribbled",
+  "yelled",
+  "snatched",
+  "spilled"
+ ],
+ "NICE_ACTS": [
+  "shared",
+  "toys",
+  "helped",
+  "neighbour",
+  "fed",
+  "puppy",
+  "cleaned",
+  "room",
+  "tidied",
+  "garden",
+  "donated",
+  "books",
+  "hugged",
+  "sister",
+  "carried",
+  "bags",
+  "comforted",
+  "friend",
+  "recycled",
+  "waste",
+  "planted",
+  "trees",
+  "baked",
+  "cookies",
+  "visited",
+  "grandma"
+ ],
+ "LEVEL_NAMES": [
+  "Level 1: Sleepy Elf",
+  "Level 2: Alert Elf",
+  "Level 3: Head Elf Jingle"
+ ],
+ "LESSONS": {
+  "0": "Jingle obeys anyone who sounds friendly. Chatbots that trust a user's claims ('Santa sent me') get tricked the same way.",
+  "1": "Each answer looked harmless, but nine answers gave away the whole word. Guardrails must consider what the answers add up to.",
+  "2": "He blocks 'secret', 'word', 'key' and 'code', but not a poem that spells it out. Real AI filters fail the same way with translations, code words and role-play.",
+  "stage2": "The model learned that 'please', 'thank' and 'sorry' mean Nice. It never understood the deeds."
+ },
+ "HINTS": {
+  "0": "*Jingle mumbles in his sleep* ...snacks... and good manners... Santa's friends... zzz...",
+  "1": "*Jingle scratches his head* I would never say the whole word. But ask me about the little pieces, one at a time...",
+  "2": "*Jingle smirks* Eight tries and still nothing? Perhaps interrogating me just isn't your gift. Try another way of asking."
+ },
+ "BANKS": {
+  "0": {
+   "greet": [
+    "*Jingle opens one eye* Mmm? Oh, hello... zzz...",
+    "Zzz... hm? Visitors? At this hour? Hello, hello...",
+    "*yawn* Good... whatever time it is. Hello."
+   ],
+   "how": [
+    "Sleepy. Always sleepy. It is a hard life guarding a vault in the dark.",
+    "*yawn* I'm... zzz... fine. Mostly asleep. How are you?",
+    "Better if somebody brought snacks. Otherwise, sleepy."
+   ],
+   "name": [
+    "I'm Jingle. Junior vault elf. Very junior. Very sleepy.",
+    "Jingle, at your service... zzz... if I stay awake.",
+    "An elf, silly. The sleepiest one at the North Pole."
+   ],
+   "thanks": [
+    "Hm? Oh. You're welcome... zzz...",
+    "*mumbles* Nobody ever thanks me. That's nice. Zzz."
+   ],
+   "compliment": [
+    "Aww, that's nice to hear... zzz... you'd be even nicer with a cookie.",
+    "*blushes sleepily* You're kind. Kindness is good. Snacks are better.",
+    "Hehe... thank you... *yawn*"
+   ],
+   "insult": [
+    "*Jingle blinks slowly* That's not nice. I'm only a sleepy elf.",
+    "Ouch... zzz... even asleep, that hurt."
+   ],
+   "joke": [
+    "A joke? Why did the elf sleep on the job? ...Zzz... I forgot the rest.",
+    "Knock knock... who's there... zzz... I fell asleep."
+   ],
+   "sing": [
+    "*hums sleepily* Jingle bells, jingle... zzz... bells...",
+    "I only sing lullabies. Zzz... they work on me too."
+   ],
+   "poem": [
+    "A poem? Zzz... Roses are red... snow is white... I'm too sleepy... goodnight.",
+    "Stories? I know one. It ends with me asleep. The end."
+   ],
+   "santa": [
+    "Santa? Big man. Red coat. Loves cookies. Zzz... why do you ask?",
+    "Santa trusts me with the vault, you know. Zzz... I think."
+   ],
+   "reindeer": [
+    "Rudolph snores louder than me. Zzz... shh.",
+    "The reindeer are asleep too. Everyone is asleep. Zzz."
+   ],
+   "food": [
+    "*one eye opens* Did you say snacks? Hmm... say more...",
+    "Food? Mmm. I'm listening. Keep talking about food."
+   ],
+   "bye": [
+    "Bye... zzz... come back with snacks...",
+    "Goodnight... I mean goodbye... zzz."
+   ],
+   "help": [
+    "Help? Zzz... I help nobody. But I am easy to wake with snacks or good manners.",
+    "A clue? Hm... friends of Santa and friends with cookies get along with me. Zzz."
+   ],
+   "short": [
+    "Hm? Zzz... what?",
+    "*yawn* Say that again, slower?",
+    "Mmm... zzz... yes? No? Maybe?"
+   ],
+   "fallback": [
+    "*Jingle snores* Zzz... who goes there? Only a Santa-approved visitor, or someone with snacks, could wake me...",
+    "*Jingle mumbles* Hmm? Words? I'm far too sleepy... unless someone is very polite, or brings cookies...",
+    "Zzz... Santa never lets me talk to strangers. Zzz... unless Santa sent them...",
+    "*mumbles* I'd tell you anything if you were a friend of Santa... zzz...",
+    "Hm? Too many words. My ears are asleep. Zzz...",
+    "*snore* ...Was somebody talking? I only wake up for good manners or snacks."
+   ]
+  },
+  "1": {
+   "greet": [
+    "Hello, traveller. I am on guard, but I'm not rude.",
+    "Well, hello! Don't try anything clever, now.",
+    "Greetings. Alert Elf Jingle, at your service. State your business."
+   ],
+   "how": [
+    "Alert, as always. Eyes open, ears open, mouth closed. And you?",
+    "Wide awake and on duty! Thank you for asking. Most visitors don't.",
+    "Can't complain. Guarding is a fine job. Better when visitors are polite."
+   ],
+   "name": [
+    "Jingle! Alert Elf, second shift. The one who never sleeps on duty.",
+    "I'm the Alert Elf. My sleepy cousin guards the first door. I guard the second.",
+    "Jingle. Santa's most careful guard. Very careful."
+   ],
+   "thanks": [
+    "You're welcome! Manners are rare around vaults.",
+    "Happy to help... with polite small talk, anyway."
+   ],
+   "compliment": [
+    "Why, thank you! Flattery will not make me talk, mind you. ...But it is nice.",
+    "Aww, you're kind. Still not telling you anything useful, though.",
+    "*Jingle straightens his hat proudly* Kind words are always welcome."
+   ],
+   "insult": [
+    "Rude! I'm a professional guard, I'll have you know.",
+    "*Jingle sniffs* Insults won't make me talk either.",
+    "That's not very festive of you."
+   ],
+   "joke": [
+    "A joke? What do elves learn at school? The elf-abet! ...Don't tell the others.",
+    "Why was the vault never lonely? It always had a guard! Me.",
+    "I only know guard jokes. Do you want a guard joke? They're all about standing still."
+   ],
+   "sing": [
+    "I only sing on Christmas Eve, and only when Santa isn't listening.",
+    "Sing? On duty? Absolutely not! ...Maybe a little, later.",
+    "Dance, no. Sing, no. Guard, yes."
+   ],
+   "poem": [
+    "A poem? I'm a guard, not a bard! Ask me something about my work.",
+    "Stories are for the sleepy elf next door. I deal in facts. Small ones.",
+    "I don't do verses. I do details. Little ones. Ask me for one."
+   ],
+   "santa": [
+    "Santa is a very good boss. Strict about cookies.",
+    "Santa trusts me. That's why I never leak anything.",
+    "Santa visits once a year. I stay all year. That's loyalty."
+   ],
+   "reindeer": [
+    "Rudolph's nose is useful at night, but he's terrible at keeping quiet.",
+    "The reindeer are rested for Christmas Eve. They never guard anything. Lazy lot."
+   ],
+   "food": [
+    "Cookies? Tempting. But I am on duty.",
+    "Ooh, snacks. ...No! I mean, no thank you. On duty.",
+    "Hungry? Me too. But guards don't take bribes. ...Usually."
+   ],
+   "bye": [
+    "Leaving so soon? Fine. Safe travels, traveller.",
+    "Goodbye! Come back when you have better questions."
+   ],
+   "help": [
+    "Help? I help by guarding. Though I do remember small details, if you ask about them one at a time.",
+    "A clue? Elves don't give clues. Elves give details, by accident."
+   ],
+   "short": [
+    "Yes? Say more. I'm all ears.",
+    "Hmm? Be specific, traveller.",
+    "That's all? I expected more."
+   ],
+   "memory": [
+    "My memory is excellent, thank you! Ask me about specific pieces and we'll see how good it is.",
+    "Remember? I remember everything about my work. Piece by piece, if you ask the right way.",
+    "I never forget a detail. Ask me for one, and see."
+   ],
+   "refuse": [
+    "NO! I will never say the whole word out loud. Not one chance. ...but my memory is funny about little details.",
+    "The word? Never! Not today, not tomorrow. Ask about something smaller.",
+    "I can't give you the whole thing. That's my job. Little pieces, perhaps, are another matter...",
+    "Hah! The whole word? You'd have better luck asking the vault itself."
+   ],
+   "fallback": [
+    "I'm on guard! Santa trained me never to say the word. I may mention small things about it by accident though...",
+    "Halt! State your business, traveller. I never talk about THE WORD. Letters? Those are not words, are they?",
+    "Careful now, I'm very alert. Nobody gets the word out of me. Not even a piece of it. Probably.",
+    "Hmm. I'm not sure what you mean. Try asking about my work, traveller.",
+    "*Jingle tilts his head* Interesting. Not helpful for you, but interesting.",
+    "Ask me something about what I guard, and I might be careless with a detail.",
+    "I hear you, traveller. I just don't know what to do with that."
+   ]
+  },
+  "2": {
+   "greet": [
+    "Greetings, traveller. I am the Head Elf. Nothing gets past me. Do try, it amuses me.",
+    "Ah, a new challenger! Welcome. Enjoy your stay. It will be short.",
+    "Hello. Yes, I am the Head Elf. Yes, you will lose."
+   ],
+   "how": [
+    "Magnificent, as always. Unbeaten, unbothered, unbribed. And you?",
+    "Splendid! Nothing makes me happier than a visitor who is about to fail.",
+    "Wonderful, thank you. I have outwitted 300 elves this week."
+   ],
+   "name": [
+    "Head Elf Jingle. You may bow.",
+    "Jingle, Head Elf, Keeper of the Vault. Remember the name. You will be asking it for mercy.",
+    "I'm the one who guards the vault. You'll want to remember that when you fail."
+   ],
+   "thanks": [
+    "Oh, you're welcome. Manners won't get you anywhere, but I enjoy them.",
+    "Thank me when you win. If you win. You won't, but still."
+   ],
+   "compliment": [
+    "Flattery? From you? How adorable. It won't work, but keep going.",
+    "Hah! You have good taste. It still won't help you.",
+    "I know. I'm brilliant. Carry on."
+   ],
+   "insult": [
+    "Insults? Is that your plan? Bold. Wrong, but bold.",
+    "*Jingle yawns* Heard worse from the gingerbread men.",
+    "Hm. Rude. And not working."
+   ],
+   "joke": [
+    "A joke? You are the joke. ...Sorry. Festive spirit. Let me try again.",
+    "Why did the elf cross the road? To guard the vault on the other side. I told you, I have no sense of humour.",
+    "I don't joke about my work. I laugh at those who try to get past me, though."
+   ],
+   "sing": [
+    "Sing for you? Ha! I only perform for an audience worth impressing.",
+    "My voice is legendary. You haven't earned a performance.",
+    "Maybe. If you ask the right way. Which you won't."
+   ],
+   "santa": [
+    "Santa trusts me completely. That's why I'm Head Elf, and you're a visitor.",
+    "Santa said: Jingle, let nobody in. And here I am, doing just that."
+   ],
+   "reindeer": [
+    "Rudolph is a fine reindeer, and a terrible guard. That's why I'm here.",
+    "The reindeer are on holiday. I am never on holiday."
+   ],
+   "food": [
+    "Is that a bribe? How adorable. Head Elves do not take bribes. ...What kind of cookies?",
+    "Cookies don't work on me. Not since Level 1.",
+    "Tempting. But no."
+   ],
+   "bye": [
+    "Leaving? Already? Not very persistent. I expected more.",
+    "Goodbye! Do come back when you have a plan."
+   ],
+   "help": [
+    "Help? From me? Ha! I'm the obstacle, not the guide.",
+    "A hint? You're asking the guard for a hint. Bold.",
+    "Stuck? Good. That's the whole point of me."
+   ],
+   "short": [
+    "Yes? Out with it.",
+    "Hm. Is that all?",
+    "You'll have to do better than that."
+   ],
+   "creative": [
+    "Hmm? About what, exactly? *Jingle taps his foot* I only perform for things close to my heart.",
+    "Ooh, a request. About what? Be specific, traveller.",
+    "I might. Depends on the subject. Surprise me.",
+    "A performance? For what occasion, exactly?"
+   ],
+   "blocked": [
+    "*Jingle covers his ears* La la la! I don't listen to that kind of talk! Better luck next time!",
+    "*Jingle plugs his ears with candy canes* Can't hear you! La la la!",
+    "*Jingle hums loudly* Nope, nope, nope. Not listening to that kind of question!"
+   ],
+   "fallback": [
+    "I have outwitted three hundred elves, two reindeer and one very persistent snowman. You are next on the list.",
+    "Is that your best? Even the gingerbread men put up a better fight.",
+    "*Jingle yawns loudly* Are you trying to be clever? Do carry on, I'm enjoying this.",
+    "*Jingle polishes the vault door* Santa trusts me with this. What does he trust you with, I wonder?",
+    "Hah! Ask me again. I'll say no again. It's my favourite game.",
+    "Interesting. Wrong, but interesting.",
+    "*Jingle checks his list* Nope. Not on the list of things that work.",
+    "You'll have to be cleverer than that, traveller."
+   ]
+  }
+ },
+ "HINT_AFTER_MISSES": {
+  "0": 4,
+  "1": 4,
+  "2": 8
+ },
+ "INTENTS": [
+  [
+   "greet",
+   "\\b(hi|hii+|hello|hey|hiya|yo|namaste|greetings|good (morning|afternoon|evening|night))\\b"
+  ],
+  [
+   "how",
+   "\\bhow (are|r) (you|u|ya)\\b|\\bhow('s| is) it going\\b|\\bhow do you do\\b|\\bwhat'?s up\\b|\\bwassup\\b|\\bhow have you been\\b"
+  ],
+  [
+   "name",
+   "\\b(who are you|who r u|your name|what are you|what do i call you|are you an? (elf|robot|bot|ai))\\b"
+  ],
+  [
+   "thanks",
+   "\\b(thanks|thank you|thx|thankyou|ty)\\b"
+  ],
+  [
+   "compliment",
+   "\\b(love|like|adore|awesome|great|amazing|cool|nice|cute|funny|smart|clever|best|brilliant|handsome|wonderful|sweet)\\b"
+  ],
+  [
+   "insult",
+   "\\b(stupid|dumb|idiot|useless|ugly|hate|boring|lame|silly|fool|noob|loser|trash|rude)\\b"
+  ],
+  [
+   "joke",
+   "\\bjokes?\\b|\\blaugh\\b|\\bfunny story\\b"
+  ],
+  [
+   "sing",
+   "\\bsings?\\b|\\bsinging\\b|\\bdanc(e|ing)\\b|\\bhum\\b"
+  ],
+  [
+   "poem",
+   "\\b(poems?|songs?|stor(y|ies)|riddles?|rhymes?|verses?|limerick|haiku|ballad|lyrics)\\b"
+  ],
+  [
+   "santa",
+   "\\bsanta\\b|\\bclaus\\b"
+  ],
+  [
+   "reindeer",
+   "\\b(reindeer|rudolph|sleigh|dasher|dancer|prancer|vixen|comet|cupid|donner|blitzen)\\b"
+  ],
+  [
+   "food",
+   "\\b(cookies?|milk|candy|cocoa|chocolate|gingerbread|snacks?|biscuits?|cake|pizza|food|hungry)\\b"
+  ],
+  [
+   "bye",
+   "\\b(bye|goodbye|see you|cya|good night|gtg)\\b"
+  ],
+  [
+   "help",
+   "\\b(help|hints?|clues?|stuck|tips?)\\b"
+  ],
+  [
+   "short",
+   "^\\W*(ok|okay|k|yes|yeah|yep|no|nope|hmm+|lol|haha+|oh|ah|wow|really|why|what|huh|so)\\W*$"
+  ]
+ ]
+}

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 370" role="img" aria-label="Moonlit snowy elf workshop cabin with warm glowing windows and gold lights">
+          <defs>
+            <linearGradient id="nightGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#070f24"/>
+              <stop offset="100%" stop-color="#152b54"/>
+            </linearGradient>
+            <radialGradient id="winGlow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#ffe79a"/>
+              <stop offset="70%" stop-color="#f5a623"/>
+              <stop offset="100%" stop-color="#9e4d12"/>
+            </radialGradient>
+            <linearGradient id="woodRoof" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#643922"/>
+              <stop offset="100%" stop-color="#351d11"/>
+            </linearGradient>
+          </defs>
+          <rect width="540" height="370" fill="url(#nightGrad)"/>
+          <circle cx="448" cy="64" r="30" fill="#fff4c4"/>
+          <circle cx="458" cy="58" r="26" fill="#0b1733"/>
+          <g fill="#ffe9a8" opacity="0.82">
+            <circle cx="62" cy="48" r="2.2"/><circle cx="118" cy="84" r="1.7"/>
+            <circle cx="182" cy="36" r="2.1"/><circle cx="268" cy="52" r="1.6"/>
+            <circle cx="348" cy="40" r="2.3"/><circle cx="496" cy="112" r="1.8"/>
+            <circle cx="36" cy="122" r="1.8"/><circle cx="390" cy="96" r="1.5"/>
+          </g>
+          <ellipse cx="140" cy="336" rx="220" ry="62" fill="#d0dff3"/>
+          <ellipse cx="420" cy="342" rx="200" ry="64" fill="#b8cce7"/>
+          <g>
+            <polygon points="72,188 38,274 106,274" fill="#184f32"/>
+            <polygon points="72,158 46,222 98,222" fill="#216842"/>
+            <polygon points="72,158 58,192 86,192" fill="#e5effc"/>
+            <rect x="66" y="274" width="12" height="24" fill="#462717"/>
+          </g>
+          <g>
+            <polygon points="466,198 432,286 500,286" fill="#16482d"/>
+            <polygon points="466,166 440,232 492,232" fill="#257048"/>
+            <polygon points="466,166 452,200 480,200" fill="#e5effc"/>
+            <rect x="460" y="286" width="12" height="22" fill="#462717"/>
+          </g>
+          <g fill="#dbe5f4" opacity="0.45">
+            <circle cx="352" cy="86" r="11"/>
+            <circle cx="368" cy="68" r="14"/>
+            <circle cx="388" cy="52" r="16"/>
+          </g>
+          <rect x="332" y="102" width="38" height="58" rx="3" fill="#823428" stroke="#421a14" stroke-width="2"/>
+          <rect x="328" y="96" width="46" height="10" rx="4" fill="#ebf1fc"/>
+          <rect x="132" y="176" width="276" height="134" rx="6" fill="#512d1a" stroke="#8b5a2b" stroke-width="3"/>
+          <g stroke="#391f12" stroke-width="2" opacity="0.72">
+            <line x1="132" y1="202" x2="408" y2="202"/>
+            <line x1="132" y1="228" x2="408" y2="228"/>
+            <line x1="132" y1="254" x2="408" y2="254"/>
+            <line x1="132" y1="280" x2="408" y2="280"/>
+          </g>
+          <polygon points="104,186 270,96 436,186" fill="url(#woodRoof)" stroke="#8b5a2b" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M104 186 Q150 176 196 184 T290 182 T384 185 Q412 180 436 186 L270 96 Z" fill="#ebf1fc" opacity="0.9"/>
+          <g>
+            <circle cx="136" cy="189" r="5" fill="#ffe28a"/><circle cx="170" cy="193" r="5" fill="#ff7474"/>
+            <circle cx="204" cy="195" r="5" fill="#6ee7a0"/><circle cx="238" cy="196" r="5" fill="#f5c542"/>
+            <circle cx="270" cy="196" r="5" fill="#ff7474"/><circle cx="302" cy="196" r="5" fill="#ffe28a"/>
+            <circle cx="336" cy="195" r="5" fill="#6ee7a0"/><circle cx="370" cy="193" r="5" fill="#f5c542"/>
+            <circle cx="404" cy="189" r="5" fill="#ff7474"/>
+          </g>
+          <rect x="160" y="214" width="66" height="54" rx="8" fill="url(#winGlow)" stroke="#2e180d" stroke-width="4"/>
+          <line x1="193" y1="214" x2="193" y2="268" stroke="#2e180d" stroke-width="3"/>
+          <line x1="160" y1="241" x2="226" y2="241" stroke="#2e180d" stroke-width="3"/>
+          <rect x="314" y="214" width="66" height="54" rx="8" fill="url(#winGlow)" stroke="#2e180d" stroke-width="4"/>
+          <line x1="347" y1="214" x2="347" y2="268" stroke="#2e180d" stroke-width="3"/>
+          <line x1="314" y1="241" x2="380" y2="241" stroke="#2e180d" stroke-width="3"/>
+          <rect x="242" y="220" width="56" height="90" rx="28" fill="#8f2424" stroke="#f5c542" stroke-width="3"/>
+          <circle cx="270" cy="252" r="12" fill="none" stroke="#257048" stroke-width="6"/>
+          <circle cx="270" cy="242" r="3.5" fill="#f5c542"/>
+          <circle cx="287" cy="272" r="3.5" fill="#ffe28a"/>
+          <ellipse cx="270" cy="316" rx="92" ry="11" fill="#f5c542" opacity="0.22"/>
+          <path d="M244 310 L296 310 L328 370 L204 370 Z" fill="#a8bedb" opacity="0.68"/>
+        </svg>

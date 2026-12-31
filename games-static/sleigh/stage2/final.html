@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  North Pole Gift Vault:
+  Verification uses a salted SHA-256 digest of the combined answer phrase.
+  The final CTF key is NOT stored anywhere in this page or repository —
+  it is assembled directly from your own verified fragment inputs!
+-->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Step 4: The Final Gift · The Forgotten North Pole Archive</title>
+  <meta name="description" content="Assemble all three recovered North Pole archive fragments to unseal the missing Gift Piece and reveal your submission key.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-step="4">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="sky-layer" aria-hidden="true">
+    <div class="stars"></div>
+    <div id="snow-container" class="snow-container"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-icon" src="assets/images/north-pole-emblem.svg" alt="" width="40" height="40">
+        <span class="brand-text">
+          <span class="brand-title">The Forgotten North Pole Archive</span>
+          <span class="brand-sub">IoT &amp; Cloud · Stage 2 · 200 pts</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn-sm btn-ghost" data-open-notebook>📓 Notebook</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-snow-toggle aria-pressed="true">❄ Snow: On</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" data-reset-challenge>Reset</button>
+      </div>
+    </div>
+    <nav class="stepper-bar" aria-label="Investigation progress">
+      <ol class="stepper-list">
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="1" href="index.html">
+            <span class="step-num">1</span> Lost Transmission
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="2" href="cloud-log.html">
+            <span class="step-num">2</span> Cloud Log
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <a class="step-chip is-unlocked" data-stepper-step="3" href="archive.html">
+            <span class="step-num">3</span> Hidden Archive
+          </a>
+        </li>
+        <li class="step-sep" aria-hidden="true">›</li>
+        <li class="step-item">
+          <span class="step-chip is-current" data-stepper-step="4">
+            <span class="step-num">4</span> Final Vault
+          </span>
+        </li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <span class="hero-eyebrow">🎁 Step 4 of 4 · Final Seal</span>
+      <h1 id="page-title">The Final Gift Vault</h1>
+      <p class="hero-lead">
+        You made it to the deepest chamber of the Forgotten North Pole Archive! Combine the three fragments you recovered across the investigation to unseal the IoT &amp; Cloud Gift Piece.
+      </p>
+      <div class="hero-meta">
+        <span><strong>Key format:</strong> <code>SANTA{PART1_PART2_PART3}</code></span>
+        <span><strong>Case handling:</strong> Auto-converted to UPPERCASE</span>
+      </div>
+    </section>
+
+    <!-- Vault Submission Card -->
+    <section class="card card-gold" id="vault-card" aria-labelledby="vault-heading">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title" id="vault-heading">🔐 Assemble Your 3 Archive Fragments</h2>
+          <p class="card-subtitle">All three seals must align simultaneously to unlock the vault.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="pull-notes-btn">📥 Load from Notebook</button>
+      </div>
+
+      <form id="vault-form" novalidate>
+        <div class="fragment-grid">
+          <div class="field-group">
+            <label class="field-label" for="frag-1">1. Relay Codename <span class="text-muted">(Step 1)</span></label>
+            <input
+              id="frag-1"
+              class="input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. WORD"
+            >
+            <span class="payload-note mt-0">From <code>SIGNAL_MATCH</code> relay initials</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="frag-2">2. Beacon Passphrase <span class="text-muted">(Step 2)</span></label>
+            <input
+              id="frag-2"
+              class="input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="e.g. WORD"
+            >
+            <span class="payload-note mt-0">From <code>SENSOR_ANOMALY</code> ASCII decimals</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="frag-3">3. Vault Sync Code <span class="text-muted">(Step 3)</span></label>
+            <input
+              id="frag-3"
+              class="input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="4 digits"
+            >
+            <span class="payload-note mt-0">From authentic <code>Shard [1/4 → 4/4]</code></span>
+          </div>
+        </div>
+
+        <div class="preview-strip">
+          <span class="text-muted" style="font-size:0.82rem;">KEY PREVIEW:</span>
+          <code id="assembly-preview">SANTA{PART1_PART2_PART3}</code>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <button type="submit" class="btn btn-primary">✨ Unseal Gift Vault</button>
+          <a href="archive.html" class="btn btn-ghost">← Back to Archive</a>
+        </div>
+
+        <div id="vault-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="callout callout-cyan mt-3" style="font-size:0.86rem;">
+        <span class="callout-icon" aria-hidden="true">ℹ</span>
+        <div>
+          <strong>Fair play:</strong> The server checks your three fragments when you unseal the vault.
+        </div>
+      </div>
+    </section>
+
+    <!-- Victory Panel (revealed only when hash matches) -->
+    <section class="victory-panel" id="victory-panel" aria-live="polite">
+      <img class="victory-gift" src="assets/images/gift-piece.svg" alt="Recovered golden-ribbon Christmas gift box" width="170" height="155">
+      <span class="badge badge-emerald">✓ Archive Unsealed · Gift Piece Recovered</span>
+      <h2 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:0.85rem 0 0.5rem;color:#fff;">
+        Congratulations, North Pole Investigator!
+      </h2>
+      <p style="max-width:58ch;margin:0 auto;color:var(--text-secondary);">
+        You followed every corrupted clue from the Lost Transmission through the Forgotten Cloud Log and the Cold Storage Archive — saving Santa's lost IoT &amp; Cloud Gift Piece!
+      </p>
+
+      <div class="key-display">
+        <code id="final-key-output"></code>
+        <button type="button" class="btn btn-emerald" id="copy-final-key-btn" data-copy-text="">📋 Copy</button>
+      </div>
+
+      <div class="callout callout-gold" style="max-width:620px;margin:1.25rem auto 0;text-align:left;">
+        <span class="callout-icon" aria-hidden="true">🏁</span>
+        <div>
+          <strong>Points recorded</strong><br>
+          Your team has cleared Stage 2. The points and the Gift Piece are already on your team page.
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem;margin-top:1.5rem;">
+        <button type="button" class="btn btn-ghost" id="show-vault-again-btn">View Vault Form</button>
+        <button type="button" class="btn btn-danger-ghost" data-reset-challenge>↻ Restart Challenge</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="notebook-dialog" class="notebook-dialog" aria-labelledby="nb-title">
+    <div class="dialog-head">
+      <h2 id="nb-title">📓 Investigator's Field Notebook</h2>
+      <button type="button" class="btn btn-sm btn-ghost" data-close-notebook aria-label="Close notebook">✕ Close</button>
+    </div>
+    <div class="dialog-body">
+      <p class="mt-0 mb-0" style="font-size:0.86rem;color:var(--text-secondary);">
+        Saved privately in your browser's local storage so you can carry clues from page to page.
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag1">Fragment 1 — Relay Codename (Step 1)</label>
+        <input id="nb-frag1" class="input" type="text" placeholder="6 letters from SIGNAL_MATCH initials">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag2">Fragment 2 — Beacon Passphrase (Step 2)</label>
+        <input id="nb-frag2" class="input" type="text" placeholder="Word decoded from SENSOR_ANOMALY logs">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-frag3">Fragment 3 — Vault Sync Code (Step 3)</label>
+        <input id="nb-frag3" class="input" type="text" placeholder="4-digit code from authentic archive shards">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="nb-notes">Scratchpad (Audit Rules, Ciphers, Routes)</label>
+        <textarea id="nb-notes" class="textarea" placeholder="Your saved investigation notes…"></textarea>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <span id="nb-status" class="mono text-emerald" style="font-size:0.8rem;" role="status" aria-live="polite"></span>
+      <div style="display:flex;gap:0.5rem;">
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="nb-clear-btn">Clear</button>
+        <button type="button" class="btn btn-sm btn-primary" id="nb-save-btn">Save Notes</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Santa's Lost Gift · IoT &amp; Cloud Track · Stage 2: <em>The Forgotten North Pole Archive</em></p>
+      <p>Fictional self-contained CTF environment · Step 4 of 4</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="/games/hub.js"></script>
+  <script src="js/puzzles.js" defer></script>
+</body>
+</html>

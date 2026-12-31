@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon: #590c1c;
+  --color-maroon-deep: #3d0611;
+  --color-maroon-rich: #6e1125;
+  --color-burgundy: #7e152b;
+  --color-ivory: #faf5ee;
+  --color-parchment: #f3ebe0;
+  --color-champagne: #e3c288;
+  --color-champagne-dark: #a67c3b;
+  --color-pine: #1d5e44;
+  --color-ink: #260910;
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --paper-shadow: drop-shadow(0 14px 20px rgba(24, 2, 7, 0.58));
+  --paper-shadow-sm: drop-shadow(0 8px 12px rgba(24, 2, 7, 0.45));
+}
+
+html,
+body {
+  background-color: #4a0917;
+  color: #faf5ee;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Rich radial velvet backdrop */
+.velvet-sky {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 42%, rgba(132, 22, 46, 0.55) 0%, rgba(74, 9, 23, 0) 70%),
+    linear-gradient(180deg, #3c0612 0%, #560b1b 52%, #670f22 100%);
+}
+
+.paper-shadow {
+  filter: var(--paper-shadow);
+}
+
+.paper-shadow-sm {
+  filter: var(--paper-shadow-sm);
+}
+
+/* Refined frosted ivory-glass floating pill navbar */
+.glass-nav {
+  background: rgba(250, 245, 238, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(227, 194, 136, 0.55);
+  box-shadow:
+    0 10px 32px rgba(28, 3, 9, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* Translucent champagne-rimmed surface over deep maroon */
+.glass-card-maroon {
+  background: rgba(45, 4, 13, 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(227, 194, 136, 0.28);
+  box-shadow: 0 16px 40px rgba(20, 2, 6, 0.38);
+}
+
+/* Editorial warm ivory card */
+.ivory-card {
+  background: #fffdfb;
+  color: #260910;
+  border: 1px solid rgba(89, 12, 28, 0.12);
+  box-shadow: 0 12px 32px rgba(45, 6, 15, 0.08);
+}
+
+/* Ornate champagne divider */
+.ornament-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ornament-rule::before,
+.ornament-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(227, 194, 136, 0.65), transparent);
+}
+
+@keyframes gentle-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.motion-safe-float {
+  animation: gentle-drift 7s ease-in-out infinite;
+}
+
+.firework {
+  animation: firework 4.2s ease-out infinite backwards;
+}
+
+@keyframes firework {
+  0% { transform: scale(0.05); opacity: 0; }
+  12% { opacity: 1; }
+  45% { transform: scale(1); opacity: 1; }
+  80%, 100% { transform: scale(1.06); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firework,
+  .motion-safe-float {
+    animation: none !important;
+  }
+}

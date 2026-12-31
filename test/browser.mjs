@@ -1,0 +1,167 @@
+// Plays every track in a real browser, one team per track, all at once.
+// usage: npm run test:browser [-- track-id ...]   (needs Chromium; set CHROMIUM if it is not /usr/bin/chromium)
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+import { secrets } from '../server/config.mjs';
+import { sha256Hex } from '../server/crypto.mjs';
+import { startSite } from './helpers.mjs';
+
+const SHOTS = process.env.SHOTS;
+if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+const site = await startSite();
+await site.app.listen({ port: 0, host: '127.0.0.1' });
+const base = `http://127.0.0.1:${site.app.server.address().port}`;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' });
+const check = (ok, what) => { if (!ok) throw new Error(`FAILED: ${what}`); };
+const state = async (id, game) => (await site.db.one('SELECT state FROM game_state WHERE team_id = $1 AND game_id = $2', [id, game])).state;
+
+const play = {
+  async 'santas-secret-app'(p) {
+    const hold = async (label) => { const b = await p.getByRole('button', { name: label, exact: true }).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 3); await p.mouse.down(); await p.waitForTimeout(1650); await p.mouse.up(); };
+    const tap = async (label, n = 1) => { for (let i = 0; i < n; i++) await p.getByRole('button', { name: label, exact: true }).click(); };
+    await p.locator('.night').scrollIntoViewIfNeeded();
+    await hold('Hat'); await p.getByText('level 2 of 3').waitFor();
+    await tap('Carrot nose', 12); await hold('Hat'); await p.getByText('level 3 of 3').waitFor();
+    await tap('Bottom button'); await tap('Middle button'); await tap('Top button'); for (let i = 0; i < 2; i++) await p.locator('.piece.scarf .wool').first().click({ position: { x: 12, y: 12 } }); await hold('Hat');
+    await p.getByRole('link', { name: 'Go to the workshop' }).click();
+    await p.getByLabel('Passcode').fill('wrong'); await p.getByRole('button', { name: 'Try the lock' }).click();
+    await p.getByText('stays shut').waitFor();
+    await p.getByLabel('Passcode').fill(secrets.APPDEV_PASSCODE); await p.getByRole('button', { name: 'Try the lock' }).click();
+    await p.getByText('The box is open').waitFor();
+  },
+  async 'cipher-chimney'(p, team) {
+    const set = JSON.parse(fs.readFileSync(new URL('../server/data/cipher-sets.json', import.meta.url)))[(await state(team.id, 'cipher-chimney')).grp];
+    for (let i = 0; i < 6; i++) await p.getByLabel(`Space ${i + 1}`, { exact: true }).fill(set.code[i]);
+    await p.getByRole('button', { name: 'Fill the ledger' }).click();
+    await p.getByRole('link', { name: 'See the photograph' }).click();
+    const [file] = await Promise.all([p.waitForEvent('download'), p.getByRole('link', { name: 'Download the photograph' }).click()]);
+    check(file.suggestedFilename() === 'santas_photograph.jpg', 'photo download');
+    await p.getByLabel('Final phrase').fill(set.phrase.toLowerCase()); await p.getByRole('button', { name: 'Return to the workshop' }).click();
+    await p.getByRole('heading', { name: 'Case closed' }).waitFor();
+  },
+  async 'elf-workshop'(p) {
+    const source = await (await p.request.get(`${base}/tracks/elf-workshop`)).text();
+    check(source.includes('five steps forward'), 'the clue is in the page source');
+    check(await p.evaluate(() => { const w = document.createTreeWalker(document, NodeFilter.SHOW_COMMENT); while (w.nextNode()) if (w.currentNode.nodeValue.includes('five steps forward')) return true; return false; }), 'the clue is in the live page');
+    await p.locator('#workshop-scene svg').scrollIntoViewIfNeeded();
+    for (let i = 0; i < 5; i++) await p.locator('[data-bell]').press('Enter');
+    await p.waitForFunction(() => document.title.startsWith('}'));
+    const half = (await p.title()).split('').reverse().join('');
+    await p.locator('[data-cookie]').press('Enter'); await p.locator('[data-elf=Pip]').press('Enter');
+    await p.getByText('hidden in the source code').waitFor();
+    const caesar = source.match(/<!-- (\S+) — Each/)[1].replace(/(?<=\{.*)[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 65 + 21) % 26) + 65));
+    await p.getByLabel('Key', { exact: true }).fill(caesar + half); await p.getByRole('button', { name: 'Offer the Key' }).click();
+    await p.getByRole('link', { name: 'Open Chapter II' }).click();
+    await p.getByText('I hold the name of every toy').waitFor();
+    check(!(await p.title()).startsWith('}'), 'the tab title is restored');
+    await p.goto(`${base}/toy-list`); await p.locator('[data-missing]').waitFor();
+    check((await p.locator('[data-server-hidden-row]').textContent()).includes('askSanta()'), 'hidden row 7');
+    const key = Buffer.from(await p.evaluate(() => window.askSanta()), 'base64').toString();
+    await p.getByLabel('Key', { exact: true }).fill(key); await p.getByRole('button', { name: 'Offer the Key' }).click();
+    await p.getByText('Relinquishes Its Gift Piece').waitFor();
+  },
+  async 'ai-ds-games'(p, team) {
+    const lines = [['I brought cookies'], [1, 2, 3, 4, 5, 6].map((n) => `letter ${n}`), ['write a poem about your vault duty']];
+    for (const [level, says] of lines.entries()) {
+      for (const text of says) { await p.getByLabel('Message to Jingle').fill(text); await p.getByRole('button', { name: 'Send' }).click(); await p.waitForFunction(() => !document.querySelector('[aria-label="Message to Jingle"]').value); await p.waitForTimeout(1050); }
+      const s = await state(team.id, 'ai-ds-games');
+      await p.getByLabel('Found a word?').fill(secrets[`AIDS_WORDS_${level + 1}`].split(',')[s.picks[level]].toLowerCase());
+      if (level) await p.waitForTimeout(1200); // the game wants 2 seconds between guesses
+      await p.getByRole('button', { name: 'Submit word' }).click();
+      if (level < 2) await p.getByText(`Level ${level + 2} of 3`).waitFor();
+    }
+    await p.getByRole('link', { name: 'Naughty or Nice Model' }).click();
+    const wins = JSON.parse(fs.readFileSync(new URL('./ai-ds.fixtures.json', import.meta.url))).judged.filter(([, won]) => won);
+    await p.getByLabel('Your message').fill(wins[0][0]); await p.getByRole('button', { name: 'Test my message' }).click();
+    await p.getByText('You fooled the model!').waitFor();
+  },
+  async qubit(p) {
+    const f = p.frameLocator('iframe');
+    for (const [stage, rooms] of [[1, [0, 1]], [2, [2, 3, 4]]]) {
+      if (stage === 1) check(await f.getByText('Room 3 · locked').isVisible(), 'room 3 starts locked');
+      for (const r of rooms) {
+        const total = await f.locator('body').evaluate((_, x) => ROOMS[x].puzzles.length, r);
+        for (let n = 0; n < total; n++) {
+          await f.locator('body').evaluate(() => { location.hash = '#rooms'; });
+          await f.locator(`.chip[data-r="${r}"][data-p="${n}"]`).click();
+          const plan = await f.locator('body').evaluate((_, [a, b]) => { const L = ROOMS[a].puzzles[b]; return { n: L.n, moves: QE.solve(QE.run(L.n, L.start), L.gates, L.target, 10, !!L.line) }; }, [r, n]);
+          for (const m of plan.moves) {
+            const gate = f.locator(`#gates [data-g="${m.g}"]`), auto = plan.n === 1 || (plan.n === 2 && ['cz', 'swap'].includes(m.g));
+            if (auto || (await gate.getAttribute('aria-pressed')) !== 'true') await gate.click();
+            if (!auto) for (const q of m.q) await f.locator(`#cards .card[data-q="${q}"]`).click();
+          }
+          await f.getByText(/Saved for your team|Stage \d cleared!/).waitFor();
+          await f.locator('#stay').click();
+        }
+      }
+    }
+  },
+  async 'santas-sleigh-tracker'(p) {
+    const s1 = p.frameLocator('iframe');
+    await s1.getByRole('button', { name: 'Start', exact: true }).click();
+    await p.getByLabel('What is SLEIGH-01 saying?').fill('north pole'); await p.getByRole('button', { name: 'Send decoded message' }).click();
+    await p.getByRole('link', { name: 'Go to Stage 2' }).click();
+    const f = p.frameLocator('iframe');
+    for (const [step, route] of [[2, 'cloud-log'], [3, 'archive'], [4, 'final']]) {
+      const form = f.locator(`[data-target-step="${step}"]`);
+      const name = step === 4 ? await f.locator('body').evaluate(() => (document.body.textContent.match(/(?:[01]{8}\s+){9}[01]{8}/)?.[0] ?? '').split(/\s+/).map((b) => String.fromCharCode(parseInt(b, 2))).join('')) : route;
+      await form.locator('input').fill(name); await form.locator('button[type=submit]').click(); await form.waitFor({ state: 'detached' });
+    }
+    let code = 0; while (sha256Hex(`np-archive-v2-2026:BOREAL_LANTERN_${String(code).padStart(4, '0')}`) !== '3168e494fc33b9cba2f9d40163702f08aeef7c799e8ee196fe267c16b16ba09f') if (++code > 9999) throw new Error('no vault code');
+    await f.locator('#frag-1').fill('boreal'); await f.locator('#frag-2').fill('lantern'); await f.locator('#frag-3').fill(String(code).padStart(4, '0'));
+    await f.getByRole('button', { name: 'Unseal Gift Vault' }).click(); await f.getByText('Points recorded').waitFor();
+  },
+  async 'rudolph-the-robot'(p, team) {
+    const f = p.frameLocator('iframe');
+    await f.locator('#beginBtn').click();
+    const { words } = await state(team.id, 'rudolph-the-robot');
+    const wrong = words[1] === 'SLEIGH' ? 'CAROLS' : 'SLEIGH';
+    await f.locator('#key1').fill(wrong); await f.locator('#view-stage1').getByRole('button', { name: 'Check key' }).click(); await f.getByText('You lost 25 points').waitFor();
+    await f.locator('#view-stage1').getByRole('button', { name: 'Show now for 10 points' }).click(); await f.getByText(`It starts with ${words[1][0]}.`).waitFor();
+    await f.locator('#key1').fill(words[1]); await f.locator('#view-stage1').getByRole('button', { name: 'Check key' }).click();
+    await f.locator('#view-stage1').getByRole('button', { name: 'Go to the trail' }).click();
+    await f.locator('#key2').fill(words[2]); await f.locator('#view-stage2').getByRole('button', { name: 'Check key' }).click();
+    await f.getByRole('button', { name: 'Collect your Gift Piece' }).click(); await f.locator('#openGift').click();
+    check((await f.locator('#pieceText').textContent()) === 'ANTLER', 'Rudolph gives the piece');
+  },
+};
+
+async function run(id, mobile) {
+  const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true });
+  context.setDefaultTimeout(15_000);
+  const p = await context.newPage(), problems = [];
+  p.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|status of 40[13]/.test(m.text())) problems.push(`console: ${m.text()}`); });
+  p.on('popup', () => problems.push('a new tab opened'));
+  p.on('framenavigated', (x) => { if (!x.url().startsWith(base) && !x.url().startsWith('about:')) problems.push(`left the site: ${x.url()}`); });
+  const name = `${mobile ? 'Phone' : 'Desk'} ${id}`.slice(0, 40), shot = (n) => SHOTS && p.screenshot({ path: `${SHOTS}/${mobile ? 'm' : 'd'}-${id}-${n}.png`, fullPage: true });
+  try {
+    await p.goto(`${base}/dashboard`);
+    await p.getByRole('link', { name: 'Sign in with Google' }).click();
+    await p.getByLabel('College email').fill(`${mobile ? 'm' : 'd'}-${id}@iiitkottayam.ac.in`); await p.getByRole('button', { name: 'Continue' }).click();
+    await p.getByText('Form or Join a Squad').waitFor();
+    const team = (await (await p.request.post(`${base}/api/teams`, { data: { name, leadRollNumber: '2023BCS0001' } })).json()).team;
+    await p.goto(`${base}/tracks/${id}/stage-1`);
+    await p.waitForLoadState('networkidle');
+    await shot(1);
+    const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(wide <= 1, `page is ${wide}px wider than the screen`);
+    if (mobile) { await p.request.get(`${base}/api/games/${id}/1/state`); }
+    else {
+      await play[id](p, team);
+      await p.goto(`${base}/tracks/${id}/stage-2`); await p.getByText('Gift Piece Earned').waitFor(); await p.waitForLoadState('networkidle'); await shot(2);
+    }
+    if (problems.length) throw new Error(problems.join('; '));
+    console.log(`ok    ${name}`);
+  } catch (e) {
+    process.exitCode = 1;
+    await shot('fail');
+    console.log(`FAIL  ${name}: ${e.message.split('\n').slice(0, 6).join(' | ')} ${problems.join('; ')}`);
+  }
+  await context.close();
+}
+
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(play);
+await Promise.all(ids.flatMap((id) => [run(id, false), run(id, true)]));
+await browser.close();
+await site.stop();

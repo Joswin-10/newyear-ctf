@@ -1,0 +1,1178 @@
+.game-elf {
+  /* Night Sky */
+  --bg-navy: #0b1630;
+  --bg-navy-deep: #070f23;
+  --bg-navy-mid: #13244a;
+  --sky-glow: rgba(245, 197, 66, 0.14);
+
+  /* Warm Elf Workshop Wood */
+  --wood-dark: #26160e;
+  --wood-panel: #362014;
+  --wood-panel-2: #432819;
+  --wood-border: #8b5a2b;
+  --wood-highlight: #c08a4e;
+
+  /* Festive Accents */
+  --gold: #f5c542;
+  --gold-soft: #ffe28a;
+  --gold-dim: rgba(245, 197, 66, 0.22);
+  --red: #d64545;
+  --red-dark: #9e2a2a;
+  --green: #2f8f5b;
+  --green-bright: #49b675;
+  --green-dark: #1d5d3b;
+
+  /* Text & Surfaces */
+  --text: #fff7e8;
+  --text-muted: #d9c7ab;
+  --text-dim: #b39f82;
+  --surface-glass: rgba(19, 36, 74, 0.72);
+  --surface-card: rgba(45, 27, 17, 0.92);
+  --line-soft: rgba(245, 197, 66, 0.26);
+
+  /* Shadows & Radii */
+  --shadow-lg: 0 18px 44px rgba(3, 7, 18, 0.55);
+  --shadow-md: 0 10px 26px rgba(3, 7, 18, 0.42);
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  /* Type */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.game-elf *,
+.game-elf *::before,
+.game-elf *::after {
+  box-sizing: border-box;
+}
+
+.game-elf {
+  scroll-behavior: smooth;
+  background: var(--bg-navy-deep);
+}
+
+.game-elf {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(245, 197, 66, 0.16), transparent 46%),
+    radial-gradient(circle at 15% 25%, rgba(47, 143, 91, 0.15), transparent 40%),
+    radial-gradient(circle at 85% 35%, rgba(214, 69, 69, 0.12), transparent 38%),
+    linear-gradient(180deg, var(--bg-navy) 0%, #0f1d3d 55%, var(--bg-navy-deep) 100%);
+  overflow-x: hidden;
+}
+
+.game-elf a {
+  color: var(--gold-soft);
+  text-decoration: none;
+}
+
+.game-elf a:hover {
+  text-decoration: underline;
+}
+
+.game-elf img,
+.game-elf svg {
+  max-width: 100%;
+  display: block;
+}
+
+/* Snow Canvas */
+.game-elf #snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Fairy Light Garland */
+.game-elf .lights-bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  height: 22px;
+  overflow: hidden;
+  border-top: 2px solid #1b3d2b;
+  pointer-events: none;
+}
+
+.game-elf .lights-bar span {
+  width: 9px;
+  height: 13px;
+  border-radius: 50% 50% 55% 55%;
+  margin-top: 2px;
+  box-shadow: 0 0 12px currentColor;
+  animation: gameelf-twinkle 2.4s ease-in-out infinite;
+}
+
+.game-elf .lights-bar span:nth-child(4n + 1) {
+  background: var(--gold);
+  color: var(--gold);
+  animation-delay: 0s;
+}
+.game-elf .lights-bar span:nth-child(4n + 2) {
+  background: #ff6b6b;
+  color: #ff6b6b;
+  animation-delay: 0.6s;
+}
+.game-elf .lights-bar span:nth-child(4n + 3) {
+  background: #6ee7a0;
+  color: #6ee7a0;
+  animation-delay: 1.2s;
+}
+.game-elf .lights-bar span:nth-child(4n + 4) {
+  background: #ffd166;
+  color: #ffd166;
+  animation-delay: 1.8s;
+}
+
+@keyframes gameelf-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.88); }
+}
+
+/* Layout Container */
+.game-elf .shell {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, 100% - 28px);
+  margin: 0 auto;
+  padding-bottom: 56px;
+}
+
+/* Sticky Header */
+.game-elf .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(11, 22, 48, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(245, 197, 66, 0.25);
+}
+
+.game-elf .header-inner {
+  width: min(1080px, 100% - 24px);
+  margin: 0 auto;
+  min-height: 62px;
+  padding: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.game-elf .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  letter-spacing: 0.01em;
+}
+
+.game-elf .brand:hover {
+  text-decoration: none;
+}
+
+.game-elf .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, var(--red), var(--red-dark));
+  border: 1.5px solid var(--gold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(214, 69, 69, 0.4);
+  flex-shrink: 0;
+}
+
+.game-elf .header-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-elf .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  background: rgba(255, 247, 232, 0.08);
+  border: 1px solid rgba(255, 247, 232, 0.16);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.game-elf .pill-gold {
+  background: rgba(245, 197, 66, 0.16);
+  border-color: rgba(245, 197, 66, 0.5);
+  color: var(--gold-soft);
+}
+
+.game-elf .pill-green {
+  background: rgba(47, 143, 91, 0.25);
+  border-color: rgba(73, 182, 117, 0.55);
+  color: #b7f5cf;
+}
+
+.game-elf .pill-red {
+  background: rgba(214, 69, 69, 0.25);
+  border-color: rgba(240, 113, 113, 0.55);
+  color: #ffd0d0;
+}
+
+.game-elf .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(255, 247, 232, 0.07);
+  border: 1px solid rgba(245, 197, 66, 0.28);
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.game-elf .nav-link:hover {
+  background: rgba(245, 197, 66, 0.16);
+  border-color: var(--gold);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* Announcement Banner */
+.game-elf .banner {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 197, 66, 0.45);
+  background: linear-gradient(90deg, rgba(214, 69, 69, 0.22), rgba(54, 32, 20, 0.92));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.94rem;
+}
+
+.game-elf .banner strong {
+  color: var(--gold-soft);
+  flex-shrink: 0;
+}
+
+.game-elf .banner-warn {
+  background: linear-gradient(90deg, rgba(245, 197, 66, 0.2), rgba(54, 32, 20, 0.92));
+}
+
+/* Wood Cards */
+.game-elf .card {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255, 224, 178, 0.025) 0px,
+      rgba(255, 224, 178, 0.025) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(180deg, var(--wood-panel-2) 0%, var(--wood-dark) 100%);
+  border: 1px solid var(--wood-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 232, 185, 0.14);
+  padding: 22px;
+}
+
+.game-elf .card-navy {
+  background: linear-gradient(180deg, rgba(21, 39, 77, 0.9), rgba(11, 22, 48, 0.94));
+  border: 1px solid rgba(245, 197, 66, 0.26);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 22px;
+}
+
+.game-elf h1, .game-elf h2, .game-elf h3 {
+  font-family: var(--font-display);
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+
+.game-elf p {
+  margin: 0 0 12px;
+}
+
+.game-elf .muted {
+  color: var(--text-muted);
+}
+
+.game-elf .dim {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+/* Buttons */
+.game-elf .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s ease, filter 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  text-decoration: none;
+}
+
+.game-elf .btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  text-decoration: none;
+}
+
+.game-elf .btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.game-elf .btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.game-elf .btn-primary {
+  background: linear-gradient(180deg, #e05252 0%, #b52f2f 100%);
+  border-color: rgba(255, 226, 138, 0.55);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(181, 47, 47, 0.4);
+}
+
+.game-elf .btn-green {
+  background: linear-gradient(180deg, #3ba36b 0%, #236e45 100%);
+  border-color: rgba(183, 245, 207, 0.45);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(35, 110, 69, 0.35);
+}
+
+.game-elf .btn-gold {
+  background: linear-gradient(180deg, #f8d15b 0%, #d99f1f 100%);
+  border-color: #fff0b8;
+  color: #26160e;
+  box-shadow: 0 6px 18px rgba(217, 159, 31, 0.35);
+}
+
+.game-elf .btn-ghost {
+  background: rgba(255, 247, 232, 0.08);
+  border-color: rgba(245, 197, 66, 0.35);
+  color: var(--text);
+}
+
+.game-elf .btn-sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+/* Forms */
+.game-elf .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.game-elf .field label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.game-elf input[type='text'],
+.game-elf input[type='password'],
+.game-elf input[type='number'],
+.game-elf input[type='datetime-local'],
+.game-elf select,
+.game-elf textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(192, 138, 78, 0.55);
+  background: rgba(11, 22, 48, 0.72);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.game-elf input:focus,
+.game-elf select:focus,
+.game-elf textarea:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 197, 66, 0.22);
+}
+
+.game-elf input.mono,
+.game-elf textarea.mono {
+  font-family: var(--font-mono);
+}
+
+.game-elf .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin: 6px 0 16px;
+}
+
+.game-elf .checkbox-row input[type='checkbox'] {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--green-bright);
+  cursor: pointer;
+}
+
+/* Status Messages */
+.game-elf .feedback {
+  margin-top: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.92rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.game-elf .feedback-ok {
+  background: rgba(47, 143, 91, 0.24);
+  border-color: rgba(73, 182, 117, 0.55);
+  color: #c8f7dc;
+}
+
+.game-elf .feedback-err {
+  background: rgba(214, 69, 69, 0.24);
+  border-color: rgba(240, 113, 113, 0.6);
+  color: #ffd5d5;
+}
+
+.game-elf .feedback-info {
+  background: rgba(245, 197, 66, 0.14);
+  border-color: rgba(245, 197, 66, 0.45);
+  color: var(--gold-soft);
+}
+
+/* Toast */
+.game-elf .toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(20px);
+  z-index: 60;
+  max-width: min(92vw, 440px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #1a2d57;
+  border: 1.5px solid var(--gold);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.game-elf .toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Modal */
+.game-elf .modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(5, 10, 24, 0.78);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.game-elf .modal-card {
+  width: min(460px, 100%);
+  padding: 24px;
+}
+
+.game-elf .code-chip {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: rgba(11, 22, 48, 0.82);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  color: var(--gold-soft);
+  word-break: break-all;
+}
+
+/* Footer */
+.game-elf .site-footer {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(245, 197, 66, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.game-elf .hidden {
+  display: none !important;
+}
+
+/* Focus Accessibility */
+.game-elf :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .game-elf *,
+  .game-elf *::before,
+  .game-elf *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .game-elf .shell {
+    width: min(100% - 20px, 1080px);
+  }
+  .game-elf .card,
+  .game-elf .card-navy {
+    padding: 18px 15px;
+  }
+  .game-elf .header-inner {
+    justify-content: space-between;
+  }
+  .game-elf .brand {
+    font-size: 1rem;
+  }
+}
+
+/* Hero Section */
+.game-elf .hero {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 24px;
+  align-items: center;
+  margin-top: 22px;
+}
+
+.game-elf .hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(245, 197, 66, 0.14);
+  border: 1px solid rgba(245, 197, 66, 0.42);
+  color: var(--gold-soft);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 14px;
+}
+
+.game-elf .hero h1 {
+  font-size: clamp(1.9rem, 4.2vw, 3rem);
+  color: #fff9ee;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  margin-bottom: 12px;
+}
+
+.game-elf .hero-story {
+  font-size: 1.08rem;
+  font-style: italic;
+  color: var(--gold-soft);
+  max-width: 50ch;
+  margin-bottom: 18px;
+}
+
+.game-elf .countdown-box {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.72);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+}
+
+.game-elf .countdown-time {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.game-elf .hero-art {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1.5px solid var(--wood-border);
+  box-shadow: var(--shadow-lg);
+  background: #102042;
+}
+
+.game-elf .hero-art svg {
+  width: 100%;
+  height: auto;
+}
+
+/* Three Step Cards */
+.game-elf .steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.game-elf .step-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.game-elf .step-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-elf .step-num {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold-soft);
+}
+
+.game-elf .step-pts {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(47, 143, 91, 0.25);
+  border: 1px solid rgba(73, 182, 117, 0.45);
+  color: #bdf5d3;
+}
+
+.game-elf .step-card h3 {
+  font-size: 1.24rem;
+  margin: 2px 0;
+}
+
+.game-elf .step-card p {
+  color: var(--text-muted);
+  font-size: 0.93rem;
+  margin: 0;
+}
+
+.game-elf .step-meta {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.game-elf .step-card.solved {
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 1px rgba(73, 182, 117, 0.35), var(--shadow-md);
+}
+
+/* Login Section */
+.game-elf .login-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: center;
+  margin-top: 26px;
+}
+
+.game-elf .section-block {
+  margin-top: 28px;
+}
+
+.game-elf .section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
+.game-elf .riddle-box {
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.72);
+  border-left: 4px solid var(--gold);
+  margin-bottom: 16px;
+  color: var(--gold-soft);
+  font-size: 1rem;
+}
+
+/* Submit Row */
+.game-elf .submit-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.game-elf .submit-row input {
+  flex: 1 1 220px;
+}
+
+.game-elf .meta-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Hints Grid */
+.game-elf .hints-wrap {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed rgba(245, 197, 66, 0.25);
+}
+
+.game-elf .hints-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.game-elf .hint-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.62);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.game-elf .hint-box strong {
+  color: var(--gold-soft);
+  font-size: 0.85rem;
+}
+
+.game-elf .hint-text {
+  color: var(--text);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+/* Gift Piece End Screen */
+.game-elf .gift-reveal {
+  text-align: center;
+  padding: 28px 22px;
+  border: 2px solid var(--gold);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 197, 66, 0.24), transparent 55%),
+    linear-gradient(180deg, #3c2214 0%, #1c100a 100%);
+}
+
+.game-elf .gift-code-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 18px auto 12px;
+  max-width: 560px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.85);
+  border: 1.5px solid var(--gold);
+}
+
+.game-elf .gift-code-box code {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: var(--gold-soft);
+  word-break: break-all;
+}
+
+/* Rules Section */
+.game-elf .rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.game-elf .rule-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.52);
+  border: 1px solid rgba(245, 197, 66, 0.16);
+  font-size: 0.92rem;
+}
+
+.game-elf .rule-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(245, 197, 66, 0.18);
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 860px) {
+  .game-elf .hero,
+  .game-elf .login-grid,
+  .game-elf .steps-grid,
+  .game-elf .hints-grid,
+  .game-elf .rules-grid {
+    grid-template-columns: 1fr;
+  }
+  .game-elf .hero {
+    margin-top: 14px;
+  }
+}
+
+
+.game-elf #workshop-scene {
+  margin-bottom: 18px;
+}
+
+.game-elf .stage2-riddle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 15px 18px;
+  border: 1px solid rgba(245, 197, 66, 0.36);
+  border-radius: 16px;
+  background: rgba(11, 22, 48, 0.72);
+  color: var(--gold-soft);
+  box-shadow: var(--shadow-md);
+}
+
+.game-elf .stage2-riddle::after {
+  position: absolute;
+  bottom: -8px;
+  left: 35px;
+  width: 14px;
+  height: 14px;
+  border-right: 1px solid rgba(245, 197, 66, 0.36);
+  border-bottom: 1px solid rgba(245, 197, 66, 0.36);
+  background: #101a31;
+  content: '';
+  transform: rotate(45deg);
+}
+
+.game-elf .stage2-riddle p { margin: 0; line-height: 1.65; }
+.game-elf .riddle-elf { font-size: 2rem; }
+
+.game-elf .ledger-note {
+  margin: 0;
+  color: #f4d28b;
+  font-family: var(--font-display);
+  font-style: italic;
+  text-align: center;
+}
+
+/* Shared styles for /toy-list, /leaderboard, /admin, /fallback */
+
+.game-elf .page-hero {
+  margin-top: 24px;
+  margin-bottom: 18px;
+}
+
+.game-elf .page-hero h1 {
+  font-size: clamp(1.75rem, 3.6vw, 2.45rem);
+}
+
+/* Toy List Parchment Style */
+.game-elf .dusty-ledger {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(139, 90, 43, 0.08) 0px,
+      rgba(139, 90, 43, 0.08) 1px,
+      transparent 1px,
+      transparent 34px
+    ),
+    linear-gradient(180deg, #3a2617 0%, #24160d 100%);
+  border: 1.5px solid #9d6b3b;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.game-elf .toy-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-elf .toy-list li {
+  display: grid;
+  grid-template-columns: 70px 1fr auto;
+  gap: 10px 14px;
+  align-items: center;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(11, 22, 48, 0.45);
+  border: 1px solid rgba(245, 197, 66, 0.16);
+}
+
+.game-elf .toy-id {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--gold-soft);
+}
+
+.game-elf .toy-shelf {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.game-elf .devtools-guide {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.game-elf .guide-tile {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.65);
+  border: 1px solid rgba(245, 197, 66, 0.22);
+  font-size: 0.9rem;
+}
+
+.game-elf .guide-tile strong {
+  display: block;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+/* Leaderboard */
+.game-elf .tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(11, 22, 48, 0.72);
+  border: 1px solid rgba(245, 197, 66, 0.26);
+}
+
+.game-elf .tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.game-elf .tab-btn.active {
+  background: var(--gold);
+  color: #26160e;
+}
+
+.game-elf .table-wrap {
+  overflow-x: auto;
+  margin-top: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 197, 66, 0.24);
+}
+
+.game-elf table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+.game-elf th,
+.game-elf td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid rgba(245, 197, 66, 0.14);
+  font-size: 0.92rem;
+}
+
+.game-elf th {
+  background: rgba(11, 22, 48, 0.85);
+  color: var(--gold-soft);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.game-elf tbody tr:hover {
+  background: rgba(245, 197, 66, 0.06);
+}
+
+.game-elf tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.game-elf .rank-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.84rem;
+  background: rgba(255, 247, 232, 0.08);
+}
+
+.game-elf .rank-1 { background: #f5c542; color: #26160e; }
+.game-elf .rank-2 { background: #d6dde8; color: #162238; }
+.game-elf .rank-3 { background: #d48b57; color: #24130a; }
+
+/* Admin */
+.game-elf .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.game-elf .stat-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 22, 48, 0.72);
+  border: 1px solid rgba(245, 197, 66, 0.25);
+}
+
+.game-elf .stat-card .val {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.game-elf .stat-card .lbl {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.game-elf .admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.game-elf .admin-section {
+  margin-top: 20px;
+}
+
+.game-elf .admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.game-elf .btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 800px) {
+  .game-elf .devtools-guide,
+  .game-elf .admin-grid {
+    grid-template-columns: 1fr;
+  }
+  .game-elf .toy-list li {
+    grid-template-columns: 60px 1fr;
+  }
+  .game-elf .toy-list li .pill {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* The game sits in a panel of the hub instead of filling the window. */
+.game-elf{min-height:0;border-radius:1.5rem;padding:clamp(14px,3vw,30px);overflow:hidden}
+.game-elf .modal-backdrop{z-index:60}

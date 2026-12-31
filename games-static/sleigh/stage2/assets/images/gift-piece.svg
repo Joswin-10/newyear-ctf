@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" width="220" height="200" role="img" aria-label="Recovered Christmas Gift Piece">
+  <defs>
+    <radialGradient id="halo" cx="50%" cy="52%" r="48%">
+      <stop offset="0%" stop-color="#f5c451" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#2ee59d" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#071022" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="boxRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ef5b6c"/>
+      <stop offset="100%" stop-color="#9e1c30"/>
+    </linearGradient>
+    <linearGradient id="lidRed" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b7c"/>
+      <stop offset="100%" stop-color="#b8243a"/>
+    </linearGradient>
+    <linearGradient id="ribbonGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0a6"/>
+      <stop offset="50%" stop-color="#f5c451"/>
+      <stop offset="100%" stop-color="#be8719"/>
+    </linearGradient>
+  </defs>
+  <circle cx="110" cy="108" r="88" fill="url(#halo)"/>
+  <!-- Sparkles -->
+  <path d="M46 48l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#ffe58f"/>
+  <path d="M174 52l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z" fill="#2ee59d"/>
+  <circle cx="66" cy="166" r="3" fill="#5ce1e6"/>
+  <circle cx="164" cy="160" r="2.6" fill="#ffe58f"/>
+  <!-- Gift body -->
+  <rect x="52" y="96" width="116" height="72" rx="10" fill="url(#boxRed)" stroke="rgba(255,229,143,0.4)" stroke-width="1.5"/>
+  <!-- Vertical gold ribbon -->
+  <rect x="98" y="96" width="24" height="72" fill="url(#ribbonGold)"/>
+  <!-- Horizontal subtle band -->
+  <rect x="52" y="124" width="116" height="14" fill="url(#ribbonGold)" opacity="0.92"/>
+  <!-- Gift lid -->
+  <rect x="44" y="74" width="132" height="28" rx="8" fill="url(#lidRed)" stroke="rgba(255,229,143,0.5)" stroke-width="1.5"/>
+  <rect x="98" y="74" width="24" height="28" fill="url(#ribbonGold)"/>
+  <!-- Ribbon bow -->
+  <path d="M110 74C94 46 66 50 70 68c2 8 18 8 40 6z" fill="url(#ribbonGold)"/>
+  <path d="M110 74c16-28 44-24 40-6-2 8-18 8-40 6z" fill="url(#ribbonGold)"/>
+  <ellipse cx="110" cy="74" rx="11" ry="8" fill="#ffe58f" stroke="#a67213" stroke-width="1.5"/>
+</svg>
