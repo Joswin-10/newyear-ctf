@@ -12,7 +12,7 @@
 .ws-bulb{animation:wstw 2s ease-in-out infinite alternate}
 .ws-snow{animation:wsfall 5s linear infinite}
 .ws-cookie.picked .ws-halo{opacity:.55}.ws-cookie.eaten{display:none}
-.ws-say{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,70%);background:#fff7e6;color:#3a2313;font:600 clamp(13px,1.7vw,17px)/1.35 system-ui,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px #0008;text-align:center}
+.ws-say{pointer-events:none;position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:min(300px,70%);background:#fff7e6;color:#3a2313;font:600 clamp(13px,1.7vw,17px)/1.35 system-ui,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px #0008;text-align:center}
 .ws-say::after{content:"";position:absolute;left:var(--tail,50%);top:100%;border:8px solid transparent;border-top-color:#fff7e6;transform:translateX(-50%)}
 .ws-say[hidden]{display:none}
 @keyframes wsbob{50%{transform:translateY(-8px)}}
@@ -84,7 +84,7 @@ ${elf('Pip', 400, '#2f8a5b', 0)}${elf('Holly', 600, '#c2353f', .8)}${elf('Tinsel
     root.innerHTML = `<div class="ws">${SVG}</div>`;
     const ws = root.firstChild, svg = ws.querySelector('svg'), light = ws.querySelector('[data-light]'),
       bell = ws.querySelector('[data-bell]'), say = ws.querySelector('.ws-say');
-    let rings = 0, audio, held = false, timer, fed = false, picked = false;
+    let quiet, rings = 0, audio, held = false, timer, fed = false, picked = false;
     const snack = ws.querySelector('[data-cookie]');
 
     const move = (e) => {
@@ -98,6 +98,7 @@ ${elf('Pip', 400, '#2f8a5b', 0)}${elf('Holly', 600, '#c2353f', .8)}${elf('Tinsel
     light.setAttribute('cx', 600); light.setAttribute('cy', 360);
     svg.addEventListener('pointermove', move);
     svg.addEventListener('pointerdown', move);
+    svg.addEventListener('pointerdown', () => { say.hidden = true; });
 
     function ding() {
       try {
@@ -122,6 +123,7 @@ ${elf('Pip', 400, '#2f8a5b', 0)}${elf('Holly', 600, '#c2353f', .8)}${elf('Tinsel
         else line = "I'm hungry... I need something sweet.";
       }
       say.textContent = line; say.hidden = false;
+      clearTimeout(quiet); quiet = setTimeout(() => { say.hidden = true; }, 7000); // it covers the shelf on small screens
       const centre = r.left - w.left + r.width / 2, half = say.offsetWidth / 2;
       const x = Math.min(Math.max(centre, half + 8), w.width - half - 8);
       say.style.left = x + 'px';

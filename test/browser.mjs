@@ -156,7 +156,18 @@ async function run(id, mobile) {
     await shot(1);
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(wide <= 1, `page is ${wide}px wider than the screen`);
-    if (mobile) { await p.request.get(`${base}/api/games/${id}/1/state`); }
+    if (mobile) {
+      await p.request.get(`${base}/api/games/${id}/1/state`);
+      if (id === 'elf-workshop') { // talking to Pip first must not put the cookie out of reach
+        await p.locator('#workshop-scene svg').scrollIntoViewIfNeeded();
+        for (let i = 0; i < 5; i++) await p.locator('[data-bell]').press('Enter');
+        await p.waitForTimeout(900);
+        await p.locator('[data-elf=Pip]').click(); await p.getByText('something sweet').waitFor();
+        const b = await p.locator('[data-cookie]').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+        check(await p.locator('.ws-say').isHidden(), 'the bubble moves out of the way');
+        await p.locator('[data-elf=Pip]').click(); await p.getByText('Yum!').waitFor();
+      }
+    }
     else {
       await play[id](p, team);
       await p.goto(`${base}/tracks/${id}/stage-2`); await p.getByText('Gift Piece Earned').waitFor(); await p.waitForLoadState('networkidle'); await shot(2);

@@ -19,7 +19,7 @@ export function TrackDetailPage() {
   useEffect(() => {
     if (!slug) return;
     let active = true;
-    setLoading(true);
+    if (!listed) setLoading(true); // keep a running game on screen
     hubApi
       .getGame(slug)
       .then((res) => {
