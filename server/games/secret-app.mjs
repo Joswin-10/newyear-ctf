@@ -50,7 +50,7 @@ export default {
     if (stage === 1) return { level: state.level, levels: LAST_LEVEL, clue: CLUES[state.level] ?? frostyOutfit(team).clue, done: passed[1], rates: RATES };
     return { riddles: FLIGHT.map((f) => f.riddle), stamps: makeStamps(appPasscode(team)), done: passed[2] };
   },
-  limits: { trail: { max: 20, per: 60_000, by: 'team' }, unlock: { max: 8, per: 60_000, by: 'team' } },
+  limits: { trail: { max: 20, per: 60_000, by: 'team' }, unlock: { max: 10, per: 300_000, by: 'team' } },
   actions: {
     1: {
       trail({ state, team }, body) {

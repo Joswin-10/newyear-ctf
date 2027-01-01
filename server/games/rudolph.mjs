@@ -1,8 +1,14 @@
 // RoboAmp. Ported from the Google Apps Script. Scores come from the hub, everything else is unchanged.
 import fs from 'node:fs';
 import path from 'node:path';
+import { secrets } from '../config.mjs';
+import { picker } from '../variants.mjs';
+import { wordToPaths } from './rudolph-paths.mjs';
 
 const CODES = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../data/rudolph-codes.json'), 'utf8'));
+// The club's two word lists, each in an order only this server knows, so a team's number says nothing about its words.
+const mixed = (n) => picker({ seed: secrets.SESSION_SECRET }, `rudolph:${n}`).shuffle(CODES.map((pair) => pair[n - 1]));
+const WORDS = { 1: mixed(1), 2: mixed(2) };
 const TRIES = 3, TRY_COST = 25, HINT_COST = 10, HINT_WAIT = 60_000;
 const MORSE = { A: '13', B: '3111', C: '3131', D: '311', E: '1', F: '1131', G: '331', H: '1111', I: '11', J: '1333', K: '313', L: '1311', M: '33', N: '31', O: '333', P: '1331', Q: '3313', R: '131', S: '111', T: '3', U: '113', V: '1113', W: '133', X: '3113', Y: '3133', Z: '3311' };
 const plain = (t) => String(t ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
@@ -15,12 +21,12 @@ function view({ state, passed, stages, team, now, over, giftPiece }) {
     out.stages[n] = {
       left: TRIES - state.tried[n].length, wrong: state.tried[n].length, worth: s.worth, done: solved, points: s.points, bonus: s.bonus,
       base: s.base, key: solved ? `SANTA{${state.words[n]}}` : '',
-      hints: state.hints[n].filter((h) => h.kind !== 'w').map((h) => ({ k: h.k, bought: h.kind === 'b' })),
+      hints: state.hints[n].filter((h) => h.kind !== 'w').map((h) => ({ k: h.k, bought: h.kind === 'b', letter: [state.words[n][0], state.words[n].at(-1), state.words[n][2]][h.k] })),
       wait: wait ? { k: wait.k, secs: Math.max(0, Math.ceil((wait.at + HINT_WAIT - now) / 1000)) } : null,
     };
   }
   out.points = out.stages[1].points + out.stages[2].points;
-  if (passed[1]) out.trail = state.words[2];
+  if (passed[1]) out.trail = wordToPaths(state.words[2]); // the drive, never the word
   if (passed[2]) out.piece = giftPiece;
   return out;
 }
@@ -48,10 +54,9 @@ function hint({ state, stage: n, now }, body) {
 
 export default {
   init({ number }) {
-    const N = CODES.length;
     return {
       no: number + 1,
-      words: { 1: CODES[number % N][0], 2: CODES[(number + Math.floor(number / N) * 37) % N][1] },
+      words: { 1: WORDS[1][number % CODES.length], 2: WORDS[2][number % CODES.length] },
       tried: { 1: [], 2: [] }, hints: { 1: [], 2: [] },
     };
   },

@@ -25,7 +25,7 @@ test('answers are fixed per team and spread widely between teams', () => {
     web1: distinct((t) => V.webKey(t, 1)), web2: distinct((t) => V.webKey(t, 2)), deeds: distinct((t) => V.teamDeeds(t, gl.NAUGHTY_ACTS)), qubit: distinct((t) => V.teamRooms(t, ROOMS)),
   };
   console.log('different answers among 300 teams:', JSON.stringify(seen));
-  for (const [k, least] of Object.entries({ vault: 299, passcode: 30, outfit: 12, signal: 100, archive: 299, letter: 290, ledger: 100, phrase: 120, web1: 200, web2: 200, qubit: 290 })) assert.ok(seen[k] >= least, `${k}: ${seen[k]}`);
+  for (const [k, least] of Object.entries({ vault: 299, passcode: 200, outfit: 12, signal: 200, archive: 299, letter: 290, ledger: 100, phrase: 200, web1: 200, web2: 200, qubit: 290 })) assert.ok(seen[k] >= least, `${k}: ${seen[k]}`);
 });
 
 test('App Dev: every passcode has 8 letters and comes back out of the stamps', () => {

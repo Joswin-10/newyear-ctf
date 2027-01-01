@@ -636,66 +636,7 @@ function buildMorseTimeline(pulses, unitMs, only) {
   return { flashes, letters, duration: t };
 }
 
-/* ---- Letter shapes Rudolph drives, on a 4 x 6 grid ---- */
-function arc(cx, cy, rx, ry, a, b) {
-  const n = Math.max(3, Math.ceil(Math.abs(b - a) / 18)), out = [];
-  for (let i = 0; i <= n; i++) {
-    const r = (a + (b - a) * i / n) * Math.PI / 180;
-    out.push([cx + rx * Math.cos(r), cy + ry * Math.sin(r)]);
-  }
-  return out;
-}
-const GLYPHS = (() => {
-  const l = (...n) => { const o = []; for (let i = 0; i < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; };
-  const P = [...l(0,6, 0,0, 2.4,0), ...arc(2.4,1.6,1.6,1.6,-90,90), ...l(0,3.2)];
-  const O = arc(2,3,2,3,-90,270);
-  return {
-    A: [l(0,6, 2,0, 4,6), l(.7,4, 3.3,4)],
-    B: [[...l(0,6, 0,0, 2.3,0), ...arc(2.3,1.5,1.5,1.5,-90,90), ...l(0,3, 2.4,3), ...arc(2.4,4.5,1.6,1.5,-90,90), ...l(0,6)]],
-    C: [arc(2.2,3,2.2,3,-45,-315)],
-    D: [[...l(0,0, 0,6, 1.5,6), ...arc(1.5,3,2.5,3,90,-90), ...l(0,0)]],
-    E: [l(4,0, 0,0, 0,6, 4,6), l(0,3, 3,3)],
-    F: [l(4,0, 0,0, 0,6), l(0,3, 3,3)],
-    G: [[...arc(2,3,2,3,-45,-360), ...l(2.3,3)]],
-    H: [l(0,0, 0,6), l(4,0, 4,6), l(0,3, 4,3)],
-    I: [l(1,0, 3,0), l(2,0, 2,6), l(1,6, 3,6)],
-    J: [[...l(3.5,0, 3.5,4.3), ...arc(1.9,4.3,1.6,1.7,0,160)]],
-    K: [l(0,0, 0,6), l(4,0, 0,3.4), l(1.3,2.5, 4,6)],
-    L: [l(0,0, 0,6, 4,6)],
-    M: [l(0,6, 0,0, 2,3.5, 4,0, 4,6)],
-    N: [l(0,6, 0,0, 4,6, 4,0)],
-    O: [O],
-    P: [P],
-    Q: [O, l(2.5,4.3, 4.2,6.2)],
-    R: [P, l(1.8,3.2, 4,6)],
-    S: [[...arc(2,1.6,1.9,1.6,-30,-270), ...arc(2,4.6,2,1.4,-90,150)]],
-    T: [l(0,0, 4,0), l(2,0, 2,6)],
-    U: [[...l(0,0, 0,4), ...arc(2,4,2,2,180,0), ...l(4,0)]],
-    V: [l(0,0, 2,6, 4,0)],
-    W: [l(0,0, 1,6, 2,2, 3,6, 4,0)],
-    X: [l(0,0, 4,6), l(4,0, 0,6)],
-    Y: [l(0,0, 2,3, 4,0), l(2,3, 2,6)],
-    Z: [l(0,0, 4,0, 0,6, 4,6)],
-    '0': [O, l(3.2,1.2, .8,4.8)],
-    '1': [l(.8,1.2, 2,0, 2,6), l(.6,6, 3.4,6)],
-    '2': [[...arc(2,1.8,1.9,1.8,-160,30), ...l(0,6, 4,6)]],
-    '3': [[...arc(1.9,1.5,1.7,1.5,-150,90), ...arc(1.9,4.5,2,1.5,-90,150)]],
-    '4': [l(3,6, 3,0, 0,4, 4,4)],
-    '5': [[...l(3.7,0, .6,0, .4,2.8), ...arc(1.9,4.1,2,1.9,-130,150)]],
-    '6': [[...l(3.3,0, .5,3), ...arc(2,4.2,1.9,1.8,180,540)]],
-    '7': [l(0,0, 4,0, 1.3,6)],
-    '8': [[...arc(2,1.5,1.6,1.5,90,450), ...arc(2,4.5,2,1.5,-90,270)]],
-    '9': [[...arc(2,1.8,1.9,1.8,0,-360), ...l(2.6,6)]]
-  };
-})();
-
 const FLOOR = { w: 10, h: 8, gx: 3.1, gy: 0.95, dock: [1.15, 6.9] };
-
-/** One entry per letter: list of strokes in floor coordinates. null is a word gap. */
-function messageToPaths(message) {
-  return sanitizeMessage(message).split('').map(ch => ch === ' ' ? null :
-    GLYPHS[ch].map(s => s.map(([x, y]) => [+(x + FLOOR.gx).toFixed(2), +(y + FLOOR.gy).toFixed(2)])));
-}
 
 /** Turn strokes into a timed drive: dock, line, crossings, line, dock. */
 function buildDrive(strokes, speed) {
@@ -732,7 +673,6 @@ function poseAt(drive, t) {
 /* ---- Codes: one word per stage, a different one per participant, all about equally hard ---- */
 const shuffle = a => { for (let i = a.length; i > 1;) { const j = Math.floor(Math.random() * i--); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const signalUnits = w => buildMorseTimeline(messageToPulses(w), 1).duration;
-const driveMs = (w, speed) => messageToPaths(w).filter(Boolean).reduce((t, s) => t + buildDrive(s, speed).duration, 0);
 function closest(list, measure, spread) {             // the largest group whose measure stays within +-spread of its middle
   const v = list.map(w => [w, measure(w)]).sort((a, b) => a[1] - b[1]); let best = [];
   for (let i = 0, j = 0; i < v.length; i++) { while (j < v.length && v[j][1] <= v[i][1] * (1 + spread) / (1 - spread)) j++; if (j - i > best.length) best = v.slice(i, j); }
@@ -769,7 +709,7 @@ function useState(s) {
   S = s; got = Date.now();
   if (isNew) { game = Object.assign(blank(), store.get('roboamp_rudolph_notes_v4_' + s.token)); sel1 = sel2 = 0; last1 = last2 = null; }
   pulses = s.pulses.split(',');
-  if (s.trail && (isNew || !stage2)) stage2 = { paths: messageToPaths(s.trail) };
+  if (s.trail && (isNew || !stage2)) stage2 = { paths: s.trail };
   if (!s.trail) stage2 = null;
   gift = s.piece ? { piece: s.piece } : null;
   $('score').textContent = s.points;
@@ -1155,10 +1095,7 @@ async function submitKey(n, input, msg) {
 
 /* ---------- Hints: three for the word. Wait 60 seconds for free, or give up points to see it now. ---------- */
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-function hintText(n, k) {
-  const w = n === 1 ? pulses.map(p => Object.keys(MORSE_MAP).find(c => messageToPulses(c)[0] === p)).join('') : S.trail;
-  return [`It starts with ${w[0]}.`, `It ends with ${w.slice(-1)}.`, `The third letter is ${w[2]}.`][k];
-}
+const hintText = h => [`It starts with ${h.letter}.`, `It ends with ${h.letter}.`, `The third letter is ${h.letter}.`][h.k];
 const waitLeft = n => { const w = S.stages[n].wait; return w ? Math.max(0, Math.ceil(w.secs - (Date.now() - got) / 1000)) : 0; };
 async function askHint(n, how) {
   if (asking) return; asking = true;
@@ -1172,7 +1109,7 @@ async function askHint(n, how) {
 }
 function renderHints(n) {
   const st = S.stages[n], k = st.hints.length, box = el('div', { className: 'hints' }, el('h2', { textContent: 'Hints' }));
-  const row = el('div', { className: 'hint' }, ...st.hints.map(h => el('p', { textContent: hintText(n, h.k) })));
+  const row = el('div', { className: 'hint' }, ...st.hints.map(h => el('p', { textContent: hintText(h) })));
   if (k < 3) {
     if (!k) row.append(el('p', { textContent: `You can get 3 hints. Wait ${LIMITS.hintWait} seconds for a free one, or give up ${LIMITS.hintCost} points to see it now.` }));
     const acts = el('div', { className: 'controls' });

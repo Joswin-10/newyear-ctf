@@ -28,7 +28,8 @@ Without a `.env`, development secrets are used. They are in `server/config.mjs` 
 
 Run **one** copy of the service: rate limits are kept in its memory. Restarting is safe, because progress and scores are in Postgres.
 
-Keep this repo private. It contains Rudolph's word list, every game's word pools and the Cyber photographs.
+The word lists are in this repo, so a reader knows which words exist but not which team has which: that depends on the
+seeds in the database and on `SESSION_SECRET`. Never commit either, and don't change the secret during the event.
 
 ## College sign-in
 

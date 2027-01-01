@@ -6,6 +6,7 @@ import { NAUGHTY_ACTS } from '../server/games/elf-logic.mjs';
 import { QE, ROOMS as BASE, checkMoves } from '../server/games/qubit.mjs';
 import fs from 'node:fs';
 import { splitKey } from '../server/games/elf-workshop.mjs';
+import { wordToPaths } from '../server/games/rudolph-paths.mjs';
 import { startSite, winningMessage } from './helpers.mjs';
 
 let site;
@@ -113,10 +114,11 @@ test('Rudolph: own word per team, repeat is free, bought hint costs 10, three mi
   ok(await a.play(g, 1, 'hint', { how: 'buy' }));
   const s = ok(await a.play(g, 1, 'answer', { key: wa[1] }));
   assert.equal(s.points, 100 + 50 - 25 - 10);
-  assert.equal(s.view.trail, wa[2]);
+  assert.deepEqual(s.view.trail, wordToPaths(wa[2]));
+  assert.ok(!JSON.stringify(s.view).includes(wa[2]), 'the page is never told the word');
   for (const key of ['ONE', 'TWO', 'THREE']) ok(await b.play(g, 1, 'answer', { key }));
   const v = await b.view(g, 2);
-  assert.deepEqual([v.stages[1].points, v.trail], [0, wb[2]]);
+  assert.deepEqual([v.stages[1].points, v.trail], [0, wordToPaths(wb[2])]);
   assert.equal(ok(await b.play(g, 2, 'answer', { key: wb[2] })).view.piece, V.giftWord(await seeded(b), g));
 });
 

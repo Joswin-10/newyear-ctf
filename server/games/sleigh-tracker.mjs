@@ -27,7 +27,7 @@ const letters = (s) => String(s ?? '').toUpperCase().replace(/^\s*SANTA\s*\{(.*)
 export default {
   init: () => ({}),
   view: ({ stage, passed }) => ({ done: passed[stage] }),
-  limits: { decode: { max: 10, per: 60_000, by: 'team' }, vault: { max: 10, per: 60_000, by: 'team' } },
+  limits: { decode: { max: 10, per: 300_000, by: 'team' }, vault: { max: 10, per: 60_000, by: 'team' } },
   actions: {
     1: {
       decode({ team }, body) {
