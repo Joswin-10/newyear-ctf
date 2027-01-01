@@ -28,18 +28,32 @@ const testAccountPage = (domain) => `<!doctype html><html lang="en"><meta charse
 <label>College email<input name="email" type="email" required autofocus placeholder="student1@${domain}" style="display:block;box-sizing:border-box;width:100%;font:inherit;padding:10px;margin-top:4px"></label>
 <button style="font:inherit;padding:10px">Continue</button></form></body></html>`;
 
+const HOPS = Number(process.env.PROXY_HOPS ?? 1);
+
+/** Request bodies as plain data: no broken characters, nothing posing as an object method, no endless nesting. */
+function tidy(v, depth = 0) {
+  if (typeof v === 'string') return v.replaceAll('\0', '').toWellFormed();
+  if (!v || typeof v !== 'object') return v;
+  if (depth > 5) refuse(400, 'Malformed request.');
+  if (Array.isArray(v)) return v.map((x) => tidy(x, depth + 1));
+  return Object.fromEntries(Object.entries(v).filter(([k]) => !['toString', 'valueOf', 'toJSON', '__proto__'].includes(k)).map(([k, x]) => [k, tidy(x, depth + 1)]));
+}
+/** Team names without invisible or direction-changing characters. */
+const plainName = (v) => text(String(v ?? '').normalize('NFKC').replace(/\s+/g, ' ').replace(/\p{C}/gu, ''), 41);
+
 export async function buildApp(db, { sheetSync = () => {}, google = googleFromEnv(), dist = path.join(ROOT, 'dist') } = {}) {
-  const app = Fastify({ trustProxy: Number(process.env.PROXY_HOPS ?? 1), bodyLimit: 32 * 1024, logger: false });
+  const app = Fastify({ trustProxy: (_address, hop) => hop < HOPS, bodyLimit: 32 * 1024, logger: false });
   const svc = createService(db);
   const domains = google?.domains ?? ['iiitkottayam.ac.in'];
   await app.register(cookie);
 
+  app.addHook('preValidation', async (req) => { req.body = tidy(req.body); });
   app.addHook('onSend', async (req, reply) => {
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     reply.header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     reply.header('X-Frame-Options', req.url.startsWith('/games/') ? 'SAMEORIGIN' : 'DENY');
-    if (req.url.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
+    if (req.routeOptions.url?.startsWith('/api/')) reply.header('Cache-Control', 'no-store');
   });
   app.setErrorHandler((err, _req, reply) => {
     const status = err instanceof Refusal ? err.status : err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 500;
@@ -183,7 +197,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
   });
   app.post('/api/teams', async (req, reply) => {
     const user = await needNoTeam(req);
-    const name = text(req.body?.name, 41), roll = text(req.body?.leadRollNumber, 41);
+    const name = plainName(req.body?.name), roll = text(req.body?.leadRollNumber, 41);
     if (name.length < 2 || name.length > 40) refuse(400, 'Team name must be between 2 and 40 characters.');
     if (!ROLL.test(roll)) refuse(400, 'Enter a valid roll number (2 to 40 characters).');
     const team = await db.tx(async (t) => {
@@ -279,8 +293,10 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
 
   // ---------- admin ----------
   app.post('/api/admin/login', async (req, reply) => {
-    svc.limit(`admin:${req.ip}`, 10, 60_000);
-    if (!safeEqualStr(String(req.body?.password ?? ''), secrets.ADMIN_PASSWORD)) refuse(401, 'Invalid admin password.');
+    if (!safeEqualStr(String(req.body?.password ?? ''), secrets.ADMIN_PASSWORD)) {
+      svc.limit(`admin:${req.ip}`, 10, 60_000); // only wrong ones count, so nobody can lock the organizers out
+      refuse(401, 'Invalid admin password.');
+    }
     setSession(reply, ADMIN_COOKIE, { role: 'admin' });
     return { ok: true };
   });

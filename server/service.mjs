@@ -105,8 +105,9 @@ export function createService(db) {
   }
 
   function windowState(s, now = Date.now()) {
-    if (!s.eventOpen) return { open: false, reason: 'The event is paused by the organizers.' };
-    if (s.enforceWindow && now < Date.parse(s.eventStartIso)) return { open: false, before: true, reason: 'The event window has not opened yet.' };
+    const before = s.enforceWindow && now < Date.parse(s.eventStartIso);
+    if (!s.eventOpen) return { open: false, before, reason: 'The event is paused by the organizers.' }; // a pause before the start must not show the puzzles
+    if (before) return { open: false, before, reason: 'The event window has not opened yet.' };
     if (s.enforceWindow && now > Date.parse(s.eventEndIso)) return { open: false, over: true, reason: 'The event window has closed.' };
     return { open: true };
   }
@@ -144,7 +145,7 @@ export function createService(db) {
     if (stage === 2 && !s.stage2Open) throw new Refusal(403, 'Stage 2 is currently locked by organizers.');
     const b = await board();
     return GAMES[gameId].view({
-      state, stage, passed, team, now: Date.now(), over: !!w.over, giftPiece: passed[2] ? giftWord(team, gameId) : null,
+      state, stage, passed, team, stage2Open: s.stage2Open, now: Date.now(), over: !!w.over, giftPiece: passed[2] ? giftWord(team, gameId) : null,
       stages: { 1: stageOf(b, team.id, gameId, 1), 2: stageOf(b, team.id, gameId, 2) },
     });
   }
@@ -157,6 +158,7 @@ export function createService(db) {
     const l = game.limits[name];
     if (l) limit(`${gameId}:${stage}:${name}:${l.by === 'user' ? user.id : team.id}`, l.max, l.per, l.say);
 
+    const tracks = await getTracks();
     const out = await db.tx(async (t) => {
       const state = await loadState(t, team.id, gameId);
       const passed = passedOf(await t.rows('SELECT stage FROM solves WHERE team_id = $1 AND game_id = $2', [team.id, gameId]));
@@ -172,7 +174,7 @@ export function createService(db) {
       if (r.hint) {
         await t.rows('INSERT INTO hint_unlocks (team_id, game_id, stage, hint_id, cost) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [team.id, gameId, stage, r.hint.id, r.hint.cost]);
       }
-      if (r.solved || r.forfeited) await recordSolve(t, team, gameId, stage, !!r.forfeited);
+      if (r.solved || r.forfeited) await recordSolve(t, team, gameId, stage, !!r.forfeited, tracks);
       return r;
     });
     if (out.solved || out.forfeited || out.penalty || out.hint) changed();
@@ -185,12 +187,12 @@ export function createService(db) {
   }
 
   /** Solves of one stage queue up behind a lock, so the row order is the finishing order. */
-  async function recordSolve(t, team, gameId, stage, forfeited) {
+  async function recordSolve(t, team, gameId, stage, forfeited, tracks = []) {
     await t.rows('SELECT pg_advisory_xact_lock(hashtext($1))', [`solve:${gameId}:${stage}`]);
     const { n } = await t.one('SELECT count(*) AS n FROM solves WHERE game_id = $1 AND stage = $2 AND NOT forfeited', [gameId, stage]);
     await t.rows('INSERT INTO solves (team_id, game_id, stage, forfeited) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING', [team.id, gameId, stage, forfeited]);
     if (n > 0 || forfeited) return;
-    const track = gameId === VAULT ? null : (await getTracks()).find((g) => g.id === gameId);
+    const track = gameId === VAULT ? null : tracks.find((g) => g.id === gameId); // passed in: asking the database here could wait on itself
     const what = track ? `${track.name}, Stage ${stage}` : 'the Midnight Vault';
     await t.rows('INSERT INTO announcements (id, title, body) VALUES (gen_random_uuid(), $1, $2)', [`First to solve ${what}`, `${team.name} got there before everyone else.`]);
   }
@@ -220,7 +222,8 @@ export function createService(db) {
   async function unlockHint(user, team, id) {
     const h = HINTS.find((x) => x.id === id);
     if (!h) throw new Refusal(404, 'Hint not found.');
-    await guard(team, h.gameId, h.stage, { acting: true });
+    const { s } = await guard(team, h.gameId, h.stage, { acting: true });
+    if (h.stage === 2 && !s.stage2Open) throw new Refusal(403, 'Stage 2 is currently locked by organizers.');
     const mine = (await hints(team)).find((x) => x.id === id);
     if (mine.status !== 'revealed') {
       if (!mine.canUnlock) throw new Refusal(403, h.stage === 2 ? 'Clear Stage 1 first, or your team has already cleared this stage.' : 'Your team has already cleared this stage.');

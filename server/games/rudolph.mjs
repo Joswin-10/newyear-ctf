@@ -14,7 +14,7 @@ const MORSE = { A: '13', B: '3111', C: '3131', D: '311', E: '1', F: '1131', G: '
 const plain = (t) => String(t ?? '').toUpperCase().replace(/[^A-Z0-9]+/g, '');
 
 /** The page reads this shape for both stages at once, as it did from the old script. */
-function view({ state, passed, stages, team, now, over, giftPiece }) {
+function view({ state, passed, stages, team, now, over, giftPiece, stage2Open }) {
   const out = { token: team.id, name: team.name, no: state.no, over, pulses: [...state.words[1]].map((c) => MORSE[c]).join(','), stages: {} };
   for (const n of [1, 2]) {
     const s = stages[n], solved = passed[n] && !s.forfeited, wait = state.hints[n].find((h) => h.kind === 'w');
@@ -26,7 +26,7 @@ function view({ state, passed, stages, team, now, over, giftPiece }) {
     };
   }
   out.points = out.stages[1].points + out.stages[2].points;
-  if (passed[1]) out.trail = wordToPaths(state.words[2]); // the drive, never the word
+  if (passed[1] && stage2Open) out.trail = wordToPaths(state.words[2]); // the drive, never the word
   if (passed[2]) out.piece = giftPiece;
   return out;
 }

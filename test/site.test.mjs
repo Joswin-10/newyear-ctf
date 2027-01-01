@@ -238,3 +238,45 @@ test('two teams comparing notes: no answer from one works for the other, and not
     assert.equal(ok(await a.play(g, stage, move, body)).solved, true, `${g} stage ${stage}`);
   }
 });
+
+test('sabotage: admin cannot be locked out, a first solve cannot hang the site, odd input is handled', async () => {
+  const spam = site.client(), adm = site.client();
+  const codes = [];
+  for (let i = 0; i < 12; i++) codes.push((await spam.post('/api/admin/login', { password: 'guess' })).status);
+  assert.deepEqual([codes[0], codes[11]], [401, 429]);
+  assert.equal((await adm.post('/api/admin/login', { password: 'winter-admin-dev' })).status, 200);
+
+  const c = await site.team('Oddities'), odd = [{ toString: 1 }, [[[[[[[[1]]]]]]]], '\u0000', '\ud800', 'x'.repeat(5000), null, 1e308];
+  for (const x of odd) {
+    for (const [g, n, a, k] of [['cipher-chimney', 1, 'ledger', 'digits'], ['elf-workshop', 1, 'offer', 'key'], ['santas-sleigh-tracker', 1, 'decode', 'answer'], ['rudolph-the-robot', 1, 'answer', 'key'], ['ai-ds-games', 1, 'chat', 'message'], ['santas-secret-app', 1, 'trail', 'trail'], ['qubit', 1, 'solve', 'moves']]) assert.ok((await c.play(g, n, a, { [k]: x })).status < 500, `${g} ${a} ${JSON.stringify(x)?.slice(0, 30)}`);
+    for (const [u, k] of [['/api/vault/submit', 'passphrase'], ['/api/teams/join', 'code'], ['/api/teams', 'name'], ['/api/admin/login', 'password']]) assert.ok((await c.post(u, { [k]: x })).status < 500, u);
+  }
+  const twin = site.client(); await twin.signIn('twin');
+  assert.equal((await twin.post('/api/teams', { name: 'Odd\u200bities', leadRollNumber: '2023BCS0001' })).status, 409, 'an invisible letter does not make a new name');
+
+  // Many first solves at once, straight after the track names were changed.
+  const rush = [];
+  for (let i = 0; i < 14; i++) { const t = await site.team(`Stampede${i}`); await t.view('cipher-chimney', 1); rush.push(t); }
+  await site.db.rows("DELETE FROM solves WHERE game_id = 'cipher-chimney'");
+  const codesOf = await Promise.all(rush.map(async (t) => V.cipherLetter(await seeded(t)).code));
+  assert.equal((await adm.put('/api/admin/games/cipher-chimney', { name: 'Cipher Chimney' })).status, 200);
+  const all = Promise.all(rush.map((t, i) => t.play('cipher-chimney', 1, 'ledger', { digits: [...codesOf[i]] })));
+  const done = await Promise.race([all, new Promise((r) => setTimeout(r, 8000, null))]);
+  assert.ok(done, 'the site answered'); assert.ok(done.every((r) => r.body.solved));
+});
+
+test('nothing is shown early: paused before the start, or Stage 2 locked', async () => {
+  const adm = await site.admin(), c = await site.team('Peekers');
+  ok(await adm.patch('/api/admin/settings', { eventOpen: false, enforceWindow: true, eventStartIso: '2099-01-01T00:00:00Z', eventEndIso: '2099-01-02T00:00:00Z' }));
+  assert.equal((await c.get('/api/games/qubit/1/state')).status, 403);
+  assert.equal((await c.get('/games/sleigh/stage1/data/sample-readings.json')).status, 403);
+  ok(await adm.patch('/api/admin/settings', { eventOpen: true, enforceWindow: false, stage2Open: false }));
+  await c.view('rudolph-the-robot', 1);
+  const w = (await stateOf(c, 'rudolph-the-robot')).words;
+  const r = ok(await c.play('rudolph-the-robot', 1, 'answer', { key: w[1] }));
+  assert.ok(r.solved && !r.view.trail, 'no trail while Stage 2 is locked');
+  await site.db.rows("INSERT INTO solves (team_id, game_id, stage) VALUES ($1, 'santas-secret-app', 1)", [c.team.id]);
+  assert.equal((await c.post('/api/hints/santas-secret-app-2-1/unlock')).status, 403);
+  ok(await adm.patch('/api/admin/settings', { stage2Open: true }));
+  assert.ok((await c.view('rudolph-the-robot', 1)).trail);
+});
