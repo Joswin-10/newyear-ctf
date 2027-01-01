@@ -189,6 +189,8 @@ test('event window and vault', async () => {
   assert.equal(ok(await c.post('/api/vault/submit', { passphrase: 'no' })).unlocked, false);
   assert.equal(ok(await c.post('/api/vault/submit', { passphrase: ` ${phrase.toLowerCase().replace(' ', '  ')} ` })).unlocked, true);
   assert.equal((await c.post('/api/vault/submit', { passphrase: phrase })).status, 409);
+  ok(await adm.post(`/api/admin/teams/${c.team.id}/reset`, { gameId: 'qubit', stage: 2 }));
+  assert.equal((await c.get('/api/vault/status')).body.opened, false, 'the vault closes again with a Gift Piece missing');
   assert.equal((await c.get('/api/admin/overview')).status, 401);
   assert.equal((await adm.get('/api/admin/overview')).status, 200);
   assert.match((await adm.get('/api/admin/export/solves.csv')).body, /solve_rank/);

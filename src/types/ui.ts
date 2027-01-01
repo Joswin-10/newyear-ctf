@@ -32,6 +32,7 @@ export interface PublicConfig {
   eventEndIso: string;
   eventOpen: boolean;
   enforceWindow: boolean;
+  notStarted: boolean;
   stage2Open: boolean;
   collegeDomains: string[];
   acceptingSubmissions: boolean;

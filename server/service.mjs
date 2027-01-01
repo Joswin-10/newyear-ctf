@@ -271,6 +271,7 @@ export function createService(db) {
       const args = [teamId, gameId, stage];
       await t.rows('UPDATE game_state SET state = $3 WHERE team_id = $1 AND game_id = $2', [teamId, gameId, JSON.stringify(state)]);
       await t.rows('DELETE FROM solves WHERE team_id = $1 AND game_id = $2 AND stage >= $3', args);
+      await t.rows('DELETE FROM solves WHERE team_id = $1 AND game_id = $2', [teamId, VAULT]); // it needs every Gift Piece, so it goes too
       await t.rows('DELETE FROM hint_unlocks WHERE team_id = $1 AND game_id = $2 AND stage >= $3', args);
       await t.rows('UPDATE attempts SET penalty = 0 WHERE team_id = $1 AND game_id = $2 AND stage >= $3', args);
     });

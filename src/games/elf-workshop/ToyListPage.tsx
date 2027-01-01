@@ -49,7 +49,7 @@ export default function ToyListPage() {
             <section className="card" style={{ marginTop: 20 }}>
               {view.done ? <>
                 <h2>The Workshop Relinquishes Its Gift Piece</h2>
-                <p className="muted">Keep this fragment safe. Six of seven unlock Santa’s vault.</p>
+                <p className="muted">Keep this fragment safe. All seven unlock Santa’s vault.</p>
                 <code className="code-chip">{piece}</code>
               </> : <>
                 <h2>Offer the Key</h2>

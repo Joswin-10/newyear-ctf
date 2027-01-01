@@ -62,6 +62,18 @@ export function HubProvider({ children }: { children: ReactNode }) {
     void refreshAll();
   }, [refreshAll]);
 
+  // Pages stay open for hours: notice by themselves when the event starts, pauses, ends or opens Stage 2.
+  useEffect(() => {
+    const look = () => {
+      if (document.hidden) return;
+      hubApi.getConfig().then(setConfig).catch(() => {});
+      void refreshGames();
+    };
+    const timer = window.setInterval(look, 15_000);
+    document.addEventListener('visibilitychange', look);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', look); };
+  }, [refreshGames]);
+
   const setSession = useCallback((nextUser: AuthUser | null, nextTeam: TeamSummary | null) => {
     setUser(nextUser);
     setTeam(nextTeam);

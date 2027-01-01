@@ -199,7 +199,29 @@ async function wholeEvent() {
   } catch (e) { process.exitCode = 1; console.log(`FAIL  Whole event, ${at}: ${e.message.split('\n').slice(0, 6).join(' | ')}`); }
 }
 
+/** Pages left open before the start must come alive without a reload. Needs the site to itself, so it runs last. */
+async function waitingRoom() {
+  try {
+    const save = (data) => site.db.rows('UPDATE settings SET data = data || $1 WHERE id = 1', [JSON.stringify(data)]);
+    const c = await browser.newContext({ viewport: { width: 1000, height: 800 }, reducedMotion: 'reduce' }); c.setDefaultTimeout(30_000);
+    await c.request.get(`${base}/api/auth/google/test?email=early@iiitkottayam.ac.in&name=Early`);
+    await c.request.post(`${base}/api/teams`, { data: { name: 'Early birds', leadRollNumber: '2023BCS0001' } });
+    await save({ enforceWindow: true, eventStartIso: '2099-01-01T00:00:00Z', eventEndIso: '2099-01-02T00:00:00Z' }); await site.restart(); await site.app.listen({ port: Number(new URL(base).port), host: '127.0.0.1' });
+    const pages = await Promise.all(Object.keys(play).map(async (id) => { const p = await c.newPage(); await p.goto(`${base}/tracks/${id}/stage-1`); await p.getByText('has not opened yet').waitFor(); return [id, p]; }));
+    await save({ eventStartIso: '2020-01-01T00:00:00Z' }); await site.restart(); await site.app.listen({ port: Number(new URL(base).port), host: '127.0.0.1' });
+    for (const [id, p] of pages) {
+      await p.getByText('has not opened yet').waitFor({ state: 'detached' });
+      if (id === 'qubit') await p.frameLocator('iframe').locator('.chip[data-r="0"]').first().waitFor({ state: 'attached' });
+      else if (id === 'santas-sleigh-tracker') await p.frameLocator('iframe').getByRole('button', { name: 'Start', exact: true }).click();
+      else if (id === 'rudolph-the-robot') await p.frameLocator('iframe').locator('#beginBtn').waitFor();
+      else await p.locator('[class^="game-"], [aria-label="Message to Jingle"], .night').first().waitFor();
+    }
+    console.log('ok    Waiting room: all seven games open by themselves at the start');
+  } catch (e) { process.exitCode = 1; console.log(`FAIL  Waiting room: ${e.message.split('\n').slice(0, 5).join(' | ')}`); }
+}
+
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(play);
 await Promise.all([...ids.flatMap((id) => [run(id, false), run(id, true)]), ...(process.argv.length > 2 ? [] : [wholeEvent()])]);
+if (process.argv.length <= 2 || ids.length === 0) await waitingRoom();
 await browser.close();
 await site.stop();

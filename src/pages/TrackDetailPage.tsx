@@ -200,8 +200,11 @@ export function TrackDetailPage() {
           {team ? (
             <>
               {before && <p role="status" className="ivory-card rounded-3xl px-6 py-4 text-sm font-semibold text-[#590c1c]">{before}</p>}
-              <div><GameHost slug={track.slug} title={track.title} stage={activeStage.number} onProgress={onProgress} /></div>
-              <HintsPanel slug={track.slug} stage={activeStage.number} done={activeStage.status === 'completed'} onProgress={onProgress} />
+              {/* Nothing to load before the start; the game appears by itself when the event opens. */}
+              {config && !config.notStarted && <>
+                <div><GameHost slug={track.slug} title={track.title} stage={activeStage.number} onProgress={onProgress} /></div>
+                <HintsPanel slug={track.slug} stage={activeStage.number} done={activeStage.status === 'completed'} onProgress={onProgress} />
+              </>}
             </>
           ) : (
             <div className="velvet-sky rounded-3xl px-6 py-12 text-center text-[#faf5ee]">

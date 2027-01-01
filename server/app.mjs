@@ -137,7 +137,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
     return {
       eventName: s.eventName, eventStartIso: s.eventStartIso, eventEndIso: s.eventEndIso, eventOpen: s.eventOpen, enforceWindow: s.enforceWindow, stage2Open: s.stage2Open,
       collegeDomains: domains,
-      acceptingSubmissions: w.open, statusMessage: w.reason ?? null,
+      acceptingSubmissions: w.open, notStarted: !!w.before, statusMessage: w.reason ?? null,
       scoring: { ...s.scoring, vaultBonus: s.scoring.vault, vaultMinPieces: VAULT_MIN_PIECES, maxTeamSize: MAX_TEAM_SIZE },
     };
   });

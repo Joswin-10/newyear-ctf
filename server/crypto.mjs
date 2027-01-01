@@ -63,7 +63,7 @@ export function verifySessionToken(token, sessionSecret) {
 export function csvEscape(value) {
   let str = String(value ?? '');
   // Prevent CSV formula injection in spreadsheet apps
-  if (/^[=+\-@\t\r]/.test(str)) {
+  if (typeof value !== 'number' && /^[=+\-@\t\r]/.test(str)) {
     str = `'${str}`;
   }
   if (/[",\n\r]/.test(str)) {
