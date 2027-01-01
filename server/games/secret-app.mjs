@@ -1,17 +1,15 @@
-// App Dev. Rules ported unchanged from worker/puzzles.ts and shared/post.ts.
-import { secrets } from '../config.mjs';
+// App Dev. Rules ported from worker/puzzles.ts and shared/post.ts. Level 3 and the passcode differ per team.
+import { appPasscode, frostyOutfit } from '../variants.mjs';
 
 const RATES = { N: 3, E: 5, S: 7, W: 9 };
 const LAST_LEVEL = 3;
 const CLUES = {
   1: 'Anyone can poke a snowman. A proper guest tips my hat, nice and slow.',
   2: 'There is a song about my favourite season, and it goes on for days. Keep the count on the carrot, then tip my hat.',
-  3: 'Now dress me for the night. Button me from the ground up, twice around with the scarf, then the hat, as always.',
 };
 const NOSE_TAPS = 12;
-const DRESSED = ['button-low', 'button-mid', 'button-top', 'scarf', 'scarf'];
 
-export function checkTrail(level, trail) {
+export function checkTrail(level, trail, dressed) {
   const no = (reply) => ({ solved: false, reply });
   if (trail.at(-1) !== 'hat:long') return no('Careful, that is packed snow. Good manners start with the hat.');
   const before = trail.slice(0, -1);
@@ -24,7 +22,7 @@ export function checkTrail(level, trail) {
     if (taps > 0) return no('The song is not over yet! You skipped some days. Start the count again.');
     return no('A fine tip of the hat, but nobody has counted anything yet.');
   }
-  if (before.slice(-DRESSED.length).join() === DRESSED.join()) return { solved: true, reply: 'Snug as a snowball. Off you go to the workshop, then.' };
+  if (before.slice(-dressed.length).join() === dressed.join()) return { solved: true, reply: 'Snug as a snowball. Off you go to the workshop, then.' };
   if (before.length === 0) return no('I am still standing here in the cold with nothing done up.');
   return no('Brr, something is done up wrong. Undo it all and dress me again from the start.');
 }
@@ -48,18 +46,18 @@ export const makeStamps = (passcode) => {
 
 export default {
   init: () => ({ level: 1 }),
-  view({ state, stage, passed }) {
-    if (stage === 1) return { level: state.level, levels: LAST_LEVEL, clue: CLUES[state.level], done: passed[1], rates: RATES };
-    return { riddles: FLIGHT.map((f) => f.riddle), stamps: makeStamps(secrets.APPDEV_PASSCODE), done: passed[2] };
+  view({ state, stage, passed, team }) {
+    if (stage === 1) return { level: state.level, levels: LAST_LEVEL, clue: CLUES[state.level] ?? frostyOutfit(team).clue, done: passed[1], rates: RATES };
+    return { riddles: FLIGHT.map((f) => f.riddle), stamps: makeStamps(appPasscode(team)), done: passed[2] };
   },
   limits: { trail: { max: 20, per: 60_000, by: 'team' }, unlock: { max: 8, per: 60_000, by: 'team' } },
   actions: {
     1: {
-      trail({ state }, body) {
+      trail({ state, team }, body) {
         const trail = Array.isArray(body.trail) ? body.trail.slice(-60).map(String) : [];
         // A teammate may have moved the level on while this trail was being tapped.
         if (Number(body.level) !== state.level) return { reply: 'Somebody on your team got here first. Listen to my new clue.' };
-        const { solved, reply } = checkTrail(state.level, trail);
+        const { solved, reply } = checkTrail(state.level, trail, frostyOutfit(team).trail);
         const detail = `level ${state.level}`;
         if (!solved) return { reply, wrong: true, detail };
         if (state.level < LAST_LEVEL) state.level += 1;
@@ -68,9 +66,9 @@ export default {
       },
     },
     2: {
-      unlock(_ctx, body) {
+      unlock({ team }, body) {
         const guess = normPasscode(body.passcode);
-        if (guess !== normPasscode(secrets.APPDEV_PASSCODE)) return { reply: 'The box rattles but stays shut.', wrong: true, detail: guess };
+        if (guess !== appPasscode(team)) return { reply: 'The box rattles but stays shut.', wrong: true, detail: guess };
         return { reply: 'The box is open.', solved: true, detail: guess };
       },
     },

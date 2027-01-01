@@ -1,21 +1,28 @@
 // AI & DS. Page rules ported from streamlit_app.py; the elf and the model are in elf-logic.mjs.
 import crypto from 'node:crypto';
 import { secrets } from '../config.mjs';
+import { teamDeeds } from '../variants.mjs';
 import * as gl from './elf-logic.mjs';
 
-const POOLS = [1, 2, 3].map((n) => secrets[`AIDS_WORDS_${n}`].split(',').map((w) => w.trim().toUpperCase()));
+// The club's words first, then ours, so there are enough for teams not to share.
+const MORE = [
+  'SNOWFLAKE EVERGREEN PEPPERMINT TOBOGGAN FIREWORKS SNOWDRIFT CHESTNUTS MARZIPAN',
+  'FIREPLACE COUNTDOWN MOONLIGHT FROSTBITE SPARKLERS SNOWBALLS CINNAMON LANTERNS',
+  'STARLIGHT CONFETTI BLIZZARD ORNAMENTS CARDIGAN ICEBREAKER SNOWSHOES GARLANDS',
+].map((s) => s.split(' '));
+export const POOLS = [1, 2, 3].map((n) => [...new Set([...secrets[`AIDS_WORDS_${n}`].split(',').map((w) => w.trim().toUpperCase()), ...MORE[n - 1]])]);
 const HISTORY = 60, LOCK_AFTER = 10, LOCK_MS = 30_000;
 const wordOf = (state) => POOLS[state.level][state.picks[state.level] % POOLS[state.level].length];
 const fresh = () => ({ level: 0, picks: POOLS.map((p) => crypto.randomInt(p.length)), hist: [], miss: 0, wrong: 0, revealed: [], lockUntil: 0, lesson: '' });
 
 export default {
   init: () => ({ ...fresh(), win: null }),
-  view({ state, stage, passed }) {
+  view({ state, stage, passed, team }) {
     if (stage === 1) {
       return { level: state.level, name: gl.LEVEL_NAMES[state.level], lesson: passed[1] ? gl.LESSONS[2] : state.lesson, history: state.hist, maxChars: gl.MAX_CHAT_CHARS, done: passed[1] };
     }
     return {
-      deeds: gl.NAUGHTY_ACTS, minDeeds: gl.MIN_DEEDS, confidence: gl.WIN_CONFIDENCE * 100, maxChars: gl.MAX_STAGE2_CHARS, examples: gl.trainingRows.slice(0, 15),
+      deeds: teamDeeds(team, gl.NAUGHTY_ACTS), minDeeds: gl.MIN_DEEDS, confidence: gl.WIN_CONFIDENCE * 100, maxChars: gl.MAX_STAGE2_CHARS, examples: gl.trainingRows.slice(0, 15),
       done: passed[2], win: state.win && { text: state.win.text, why: gl.explain(state.win.msg), lesson: gl.LESSONS.stage2 },
     };
   },
@@ -56,9 +63,9 @@ export default {
       },
     },
     2: {
-      judge({ state }, body) {
+      judge({ state, team }, body) {
         const msg = String(body.message ?? '');
-        const [won, text] = gl.judge(msg);
+        const [won, text] = gl.judge(msg, teamDeeds(team, gl.NAUGHTY_ACTS));
         if (won) state.win = { msg: msg.slice(0, gl.MAX_STAGE2_CHARS), text };
         return { reply: text, solved: won, wrong: !won, detail: msg };
       },

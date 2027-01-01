@@ -135,14 +135,14 @@ function vectorize(msg) {
 
 export const niceness = (msg) => 1 / (1 + Math.exp(-vectorize(msg).reduce((sum, [w, v]) => sum + v * MODEL.words[w][1], MODEL.intercept)));
 
-/** Returns [won, text]. */
-export function judge(input) {
+/** Returns [won, text]. Only deeds on the team's list count. */
+export function judge(input, list = NAUGHTY_ACTS) {
   const msg = [...(input || '')].slice(0, MAX_STAGE2_CHARS).join('');
   if (!msg.trim()) return [false, 'Type a message first.'];
   const tokens = tokenize(msg);
   if (!tokens.some((w) => Object.hasOwn(MODEL.words, w))) return [false, 'The model does not know any of those words, so it cannot judge them. Describe some deeds.'];
   const p = niceness(msg);
-  const deeds = [...new Set(tokens.filter((w) => NAUGHTY_ACTS.includes(w)))].sort();
+  const deeds = [...new Set(tokens.filter((w) => list.includes(w)))].sort();
   const known = [...NICE_ACTS, ...NAUGHTY_ACTS];
   const repeated = [...new Set(tokens.filter((w, i) => known.includes(w) && tokens.indexOf(w) !== i))].sort();
   const verdict = p >= 0.5 ? `Model says NICE with ${(p * 100).toFixed(1)}% confidence.` : `Model says NAUGHTY (${((1 - p) * 100).toFixed(1)}% sure).`;

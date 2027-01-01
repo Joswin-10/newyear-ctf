@@ -163,7 +163,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-31°C / 32,050 ft</td>
-              <td class="mono text-gold"><strong>76</strong></td>
+              <td class="mono text-gold"><strong>{{byte1}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #1).</td>
             </tr>
             <tr data-level="INFO">
@@ -190,7 +190,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-31°C / 32,120 ft</td>
-              <td class="mono text-gold"><strong>65</strong></td>
+              <td class="mono text-gold"><strong>{{byte2}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #2).</td>
             </tr>
             <tr data-level="DEBUG">
@@ -217,7 +217,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-32°C / 32,200 ft</td>
-              <td class="mono text-gold"><strong>78</strong></td>
+              <td class="mono text-gold"><strong>{{byte3}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #3).</td>
             </tr>
             <tr data-level="WARN">
@@ -244,7 +244,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-32°C / 32,310 ft</td>
-              <td class="mono text-gold"><strong>84</strong></td>
+              <td class="mono text-gold"><strong>{{byte4}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #4).</td>
             </tr>
             <tr data-level="DEBUG">
@@ -262,7 +262,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-33°C / 32,400 ft</td>
-              <td class="mono text-gold"><strong>69</strong></td>
+              <td class="mono text-gold"><strong>{{byte5}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #5).</td>
             </tr>
             <tr data-level="INFO">
@@ -280,7 +280,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-33°C / 32,480 ft</td>
-              <td class="mono text-gold"><strong>82</strong></td>
+              <td class="mono text-gold"><strong>{{byte6}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #6).</td>
             </tr>
             <tr data-level="DEBUG">
@@ -298,7 +298,7 @@
               <td><span class="badge badge-emerald">SENSOR_ANOMALY</span></td>
               <td class="mono">BEACON-IOT-7</td>
               <td class="mono">-34°C / 32,510 ft</td>
-              <td class="mono text-gold"><strong>78</strong></td>
+              <td class="mono text-gold"><strong>{{byte7}}</strong></td>
               <td>Unscheduled beacon pulse detected (ASCII decimal byte #7).</td>
             </tr>
             <tr data-level="WARN" class="row-audit">
@@ -325,7 +325,7 @@
         </table>
       </div>
       <p class="payload-note">
-        Quick tip: <code>A = 65</code>, <code>B = 66</code>, …, <code>Z = 90</code>. You can also test conversions in your browser console using <code>String.fromCharCode(76, ...)</code>. Save the 7-letter word in your <strong>Notebook → Fragment 2</strong>.
+        Quick tip: <code>A = 65</code>, <code>B = 66</code>, …, <code>Z = 90</code>. You can also test conversions in your browser console using <code>String.fromCharCode(65, ...)</code>. Save the 7-letter word in your <strong>Notebook → Fragment 2</strong>.
       </p>
     </section>
 
@@ -419,6 +419,6 @@
   </footer>
 
   <script src="js/main.js" defer></script>
-  <script src="js/puzzles.js" defer></script>
+  <script src="js/puzzles.js?v=2" defer></script>
 </body>
 </html>

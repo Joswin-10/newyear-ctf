@@ -92,7 +92,7 @@ export function VaultPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#590c1c]/12 pb-5">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a67c3b]">
-              Gift Pieces Required: {status?.minPiecesRequired ?? 6} of {status?.totalTracks ?? 6}
+              Gift Pieces Required: {status?.minPiecesRequired ?? 7} of {status?.totalTracks ?? 7}
               </p>
               <p className="font-display mt-0.5 text-2xl font-semibold text-[#260910]">
                 {status?.earnedCount ?? 0} / {status?.totalTracks ?? 5} Gift Pieces Earned
@@ -184,7 +184,7 @@ export function VaultPage() {
                         ? 'Sign in and join a team first'
                         : status?.eligible
                           ? 'Enter the assembled passphrase'
-                          : `Collect ${status?.minPiecesRequired ?? 6} Gift Pieces to unlock this input`
+                          : `Collect ${status?.minPiecesRequired ?? 7} Gift Pieces to unlock this input`
                     }
                     className="w-full rounded-full border border-[#590c1c]/20 bg-[#faf5ee] py-3.5 pl-5 pr-12 font-mono text-sm text-[#260910] focus:border-[#590c1c] focus:bg-white focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
                   />

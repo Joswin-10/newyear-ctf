@@ -11,9 +11,9 @@ const native: Record<string, ComponentType<GameProps>> = {
 
 /** Larger plain-JavaScript games, served by our own server and signed in with the same cookie. */
 const framed: Record<string, (stage: 1 | 2) => string> = {
-  qubit: () => '/games/qubit/index.html#rooms',
-  'rudolph-the-robot': (stage) => `/games/rudolph/index.html#stage${stage}`,
-  'santas-sleigh-tracker': (stage) => `/games/sleigh/stage${stage}/index.html`,
+  qubit: () => '/games/qubit/index.html?v=2#rooms',
+  'rudolph-the-robot': (stage) => `/games/rudolph/index.html?v=2#stage${stage}`,
+  'santas-sleigh-tracker': (stage) => `/games/sleigh/stage${stage}/index.html?v=2`,
 };
 
 const SleighAnswer = lazy(() => import('./SleighAnswer'));

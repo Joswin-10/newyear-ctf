@@ -1,51 +1,53 @@
-// The seven tracks and their hints. Names, clubs and Gift Pieces can be changed in the admin page.
+// The seven tracks and their hints. Names and clubs can be changed in the admin page.
+// Gift Pieces differ per team, see variants.mjs.
 import { DEFAULT_SCORING } from './scoring.mjs';
+import { frostyOutfit } from './variants.mjs';
 
 export const TRACKS = [
   {
-    id: 'ai-ds-games', number: 1, name: 'AI & DS Arena', club: 'AI & DS Club', accentIcon: 'brain', giftPiece: 'AURORA',
+    id: 'ai-ds-games', number: 1, name: 'AI & DS Arena', club: 'AI & DS Club', accentIcon: 'brain',
     shortDesc: 'Talk three elves out of their secret words, then fool Santa’s own AI model.',
     stages: ['Jingle Guards the Vault', 'Naughty or Nice Model'],
     prompts: ['Trick Jingle into giving up three secret words, one per level.', 'Write a naughty message that Santa’s model is sure is Nice.'],
     position: { x: 14, y: 24 },
   },
   {
-    id: 'rudolph-the-robot', number: 2, name: 'Rudolph The Robot', club: 'RoboAmp Club', accentIcon: 'cpu', giftPiece: 'ANTLER',
+    id: 'rudolph-the-robot', number: 2, name: 'Rudolph The Robot', club: 'RoboAmp Club', accentIcon: 'cpu',
     shortDesc: 'Rudolph can’t talk, but he can blink and he can drive.',
     stages: ['Read His Eyes', 'Follow His Wheels'],
     prompts: ['Rudolph blinks one secret word. Work out what it says.', 'He drives a path that spells a new word. Chalk what you see.'],
     position: { x: 39, y: 16 },
   },
   {
-    id: 'santas-secret-app', number: 3, name: "Santa's Secret App", club: 'App Dev Club', accentIcon: 'globe', giftPiece: 'SNOWGLOBE',
+    id: 'santas-secret-app', number: 3, name: "Santa's Secret App", club: 'App Dev Club', accentIcon: 'globe',
     shortDesc: 'Explore Santa’s secure app and uncover its festive secret.',
     stages: ['Frosty at the Door', 'The Elf’s Lockbox'],
     prompts: ['Win Frosty over. He only trusts people with manners.', 'Read the flight log and the stamps, then open the box with one word.'],
     position: { x: 64, y: 18 },
   },
   {
-    id: 'santas-sleigh-tracker', number: 4, name: "Santa's Sleigh Tracker", club: 'IOT and Cloud Computing', accentIcon: 'compass', giftPiece: 'NORTHSTAR',
+    id: 'santas-sleigh-tracker', number: 4, name: "Santa's Sleigh Tracker", club: 'IOT and Cloud Computing', accentIcon: 'compass',
     shortDesc: 'Track Santa’s sleigh across a two-stage IoT and cloud challenge.',
     stages: ['Find Santa’s Sleigh', 'The Forgotten North Pole Archive'],
     prompts: ['Watch the readings from SLEIGH-01 and work out what they say.', 'Follow the clue chain through the archive and unseal the vault.'],
     position: { x: 38, y: 77 },
   },
   {
-    id: 'qubit', number: 5, name: 'Qubit', club: 'Quantum Club', accentIcon: 'sparkles', giftPiece: 'SUPERPOSITION',
+    id: 'qubit', number: 5, name: 'Qubit', club: 'Quantum Club', accentIcon: 'sparkles',
     shortDesc: 'Repair the lab: every qubit is a glass of light.',
     stages: ['Switchboard and Superposition Lab', 'Phase, Entanglement and the Tower'],
     prompts: ['Solve all 11 puzzles in rooms 1 and 2.', 'Solve all 13 puzzles in rooms 3, 4 and 5.'],
     position: { x: 84, y: 34 },
   },
   {
-    id: 'cipher-chimney', number: 6, name: 'Cipher Chimney', club: 'Cyber Club', accentIcon: 'key', giftPiece: 'EMBER',
+    id: 'cipher-chimney', number: 6, name: 'Cipher Chimney', club: 'Cyber Club', accentIcon: 'key',
     shortDesc: 'Uncover the clues hidden inside Cipher Chimney.',
     stages: ['Santa’s Last Letter', 'The Photograph That Remembers'],
     prompts: ['Recover the transmission and fill the six spaces in the ledger.', 'Not everything that exists in a picture can be seen.'],
     position: { x: 84, y: 72 },
   },
   {
-    id: 'elf-workshop', number: 7, name: 'The Elf Workshop', club: 'Web Dev Club', accentIcon: 'code', giftPiece: 'TINSEL',
+    id: 'elf-workshop', number: 7, name: 'The Elf Workshop', club: 'Web Dev Club', accentIcon: 'code',
     shortDesc: 'The elves left in a hurry. Something here still remembers.',
     stages: ['Whispers After Dark', 'The Forgotten Ledger'],
     prompts: ['Quiet timber, cold glass, brass waiting in the dark.', 'Hidden clues reward a closer look.'],
@@ -64,7 +66,7 @@ export const HINTS = [
   ...set('santas-secret-app', 1, 5, [
     'A tap and a tip are different things. Tips take patience.',
     'Press and hold the hat to finish every level. For level 2, think of the song with a partridge and a pear tree.',
-    'Level 2: tap the nose 12 times, then hold the hat. Level 3: bottom, middle and top button, scarf twice, then hold the hat.',
+    (team) => `Level 2: tap the nose 12 times, then hold the hat. Level 3: ${frostyOutfit(team).hint}`,
   ]),
   ...set('santas-secret-app', 2, 5, [
     'Each line of the flight log describes one club. Match it to that club’s stamp.',

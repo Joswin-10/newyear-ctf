@@ -142,7 +142,7 @@ export function LandingPage() {
               {
                 num: '03',
                 title: 'Unseal the Vault',
-              desc: `Collect at least ${config?.scoring.vaultMinPieces ?? 6} of ${games.length} Gift Pieces to attempt the final vault passphrase (+${config?.scoring.vaultBonus ?? 500} pts).`,
+              desc: `Collect all ${config?.scoring.vaultMinPieces ?? 7} of your team’s Gift Pieces to attempt the final vault passphrase (+${config?.scoring.vaultBonus ?? 500} pts).`,
               },
             ].map((item) => (
               <div key={item.num}>
@@ -222,7 +222,7 @@ export function LandingPage() {
                 Beyond the seventh gate lies the Midnight Vault.
               </h3>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-[#faf5ee]/82">
-              Earn at least {config?.scoring.vaultMinPieces ?? 6} Gift Pieces by clearing Stage 2
+              Earn all {config?.scoring.vaultMinPieces ?? 7} Gift Pieces by clearing Stage 2
                 challenges, then arrange them according to the vault riddle.
               </p>
               <Link

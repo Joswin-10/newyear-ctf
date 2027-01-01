@@ -14,7 +14,7 @@ npm run test:browser # plays all seven games in Chromium
 node test/load.mjs   # 100 teams at once
 ```
 
-Without a `.env`, development answers are used. They are in `server/config.mjs` and are refused in production.
+Without a `.env`, development secrets are used. They are in `server/config.mjs` and are refused in production.
 
 ## Put it online
 
@@ -28,7 +28,7 @@ Without a `.env`, development answers are used. They are in `server/config.mjs` 
 
 Run **one** copy of the service: rate limits are kept in its memory. Restarting is safe, because progress and scores are in Postgres.
 
-Keep this repo private. It contains Rudolph's word list, the Cyber answers and the Cyber photographs.
+Keep this repo private. It contains Rudolph's word list, every game's word pools and the Cyber photographs.
 
 ## College sign-in
 
@@ -51,8 +51,23 @@ All of it is in `server/scoring.mjs`. Points are worked out from the solves each
 - `value = max - (max - min) * ((solvers - 1) / decay)^2`, never below `min`. It drops for everyone who solved the stage.
 - The first three teams keep +50, +30 and +15.
 - Web Dev and Rudolph: -25 per wrong try, -10 per bought hint, and three wrong tries pass the stage for 0 points. Hub hints elsewhere cost 5.
-- The vault gives +500 and needs 6 of the 7 Gift Pieces.
+- The vault gives +500 and needs all 7 of the team's own Gift Pieces.
 - Ties go to the team that reached its score first.
+
+## Every team has its own answers
+
+Each team row has a random `seed`, and `server/variants.mjs` works out the team's answers, Gift Pieces and vault passphrase from it.
+They stay the same for the whole event. **Do not edit the word lists while the event is running**, because that changes answers.
+
+| Game | What differs |
+|---|---|
+| AI & DS | Jingle's three words; the six deeds the naughty message may use |
+| Rudolph | Both words |
+| App Dev | How Frosty wants to be dressed on level 3; the stamps and the passcode |
+| IoT | The sensor readings; all three archive fragments |
+| Quantum | How the qubits are numbered. Most puzzles are symmetric, so copied moves fail on only about 3 of the 24. The page's own free Hint button gives the next move anyway |
+| Cyber | The letter, the ledger digits, and the phrase inside the photograph |
+| Web Dev | Both keys |
 
 ## Where things are
 
@@ -60,7 +75,8 @@ All of it is in `server/scoring.mjs`. Points are worked out from the solves each
 |---|---|
 | `server/service.mjs` | Teams, moves, solves, hints, vault, standings |
 | `server/games/*.mjs` | One module per game: starting state, what the player may see, and its moves |
-| `server/data`, `server/private` | Answers. Never sent to the browser |
+| `server/variants.mjs` | Each team's own answers |
+| `server/data`, `server/private` | Puzzle data. Never sent to the browser |
 | `src/games/*` | Screens for App Dev, Cyber, Web Dev, AI & DS |
 | `games-static/*` | Pages for Quantum, IoT, Rudolph, shown inside the hub |
 | `tools/export-model.py` | Turns the AI & DS model into `server/data/model.json` |

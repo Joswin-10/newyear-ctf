@@ -98,7 +98,6 @@ export function AdminPage() {
       await hubApi.adminUpdateGame(game.id, {
         name: game.name,
         club: game.club,
-        giftPiece: game.giftPiece,
       });
       await loadOverview();
       flash(`Saved ${game.name}.`);
@@ -287,18 +286,17 @@ export function AdminPage() {
         {settings && <SettingsForm key={JSON.stringify(settings)} settings={settings} onSave={toggleSetting} />}
 
         <div className="ivory-card rounded-3xl p-6">
-          <h2 className="font-display text-2xl font-semibold">Games &amp; Gift Pieces</h2>
+          <h2 className="font-display text-2xl font-semibold">Games</h2>
           <p className="mt-1 text-xs text-[#7c4d57]">
-            Puzzle answers and the vault passphrase are set in the server environment and never shown here.
+            Every team has its own puzzle answers, Gift Pieces and vault passphrase, so they cannot be shared.
           </p>
           <div className="mt-4 space-y-3">
             {games.map((game) => {
               const change = (patch: Partial<AdminGame>) => setGames((prev) => prev.map((g) => (g.id === game.id ? { ...g, ...patch } : g)));
               return (
-                <div key={game.id} className="grid gap-3 rounded-2xl border border-[#590c1c]/12 bg-[#faf5ee] p-4 md:grid-cols-[2fr_2fr_1.5fr_auto] md:items-end">
+                <div key={game.id} className="grid gap-3 rounded-2xl border border-[#590c1c]/12 bg-[#faf5ee] p-4 md:grid-cols-[2fr_2fr_auto] md:items-end">
                   <label><span className={label}>Ch. 0{game.number} Title</span><input value={game.name} onChange={(e) => change({ name: e.target.value })} className={input} /></label>
                   <label><span className={label}>Club</span><input value={game.club} onChange={(e) => change({ club: e.target.value })} className={input} /></label>
-                  <label><span className={label}>Gift Piece</span><input value={game.giftPiece} onChange={(e) => change({ giftPiece: e.target.value })} className={`${input} font-mono uppercase`} /></label>
                   <button type="button" onClick={() => void saveGame(game)} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#590c1c] px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#faf5ee]">
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
                     Save

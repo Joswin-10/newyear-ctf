@@ -26,12 +26,13 @@ test('AI & DS: Jingle answers every recorded message with one of the original re
   }
 });
 test('App Dev: three levels and the stamps', () => {
+  const dressed = ['button-low', 'button-mid', 'button-top', 'scarf', 'scarf'];
   assert.ok(checkTrail(1, ['nose', 'hat:long']).solved);
   assert.ok(!checkTrail(1, ['hat']).solved);
   const nose = (n) => [...Array(n).fill('nose'), 'hat:long'];
   assert.deepEqual([11, 12, 13].map((n) => checkTrail(2, nose(n)).solved), [false, true, false]);
-  assert.ok(checkTrail(3, ['button-low', 'button-mid', 'button-top', 'scarf', 'scarf', 'hat:long']).solved);
-  assert.ok(!checkTrail(3, ['button-top', 'button-mid', 'button-low', 'scarf', 'scarf', 'hat:long']).solved);
+  assert.ok(checkTrail(3, [...dressed, 'hat:long'], dressed).solved);
+  assert.ok(!checkTrail(3, ['button-top', 'button-mid', 'button-low', 'scarf', 'scarf', 'hat:long'], dressed).solved);
   assert.equal(makeStamps('ABCDEFGH').find((s) => s.club === 'Quantum Computing').letter, 'E');
 });
 test('Web Dev: the two halves rebuild the key', () => {
@@ -45,9 +46,9 @@ test('Quantum: every puzzle is solvable and checked by replay', () => {
     assert.ok(path, `${r}-${p} has a solution`);
     assert.equal(path.length, L.par);
     const moves = path.map(QE.fmt);
-    assert.ok(checkMoves(r, p, moves), `${r}-${p} ${moves}`);
-    assert.ok(!checkMoves(r, p, []), `${r}-${p} is not solved at the start`);
-    assert.ok(!checkMoves(r, p, ['Z99', ...moves]));
+    assert.ok(checkMoves(ROOMS, r, p, moves), `${r}-${p} ${moves}`);
+    assert.ok(!checkMoves(ROOMS, r, p, []), `${r}-${p} is not solved at the start`);
+    assert.ok(!checkMoves(ROOMS, r, p, ['Z99', ...moves]));
   }));
   assert.equal(ROOMS[0].puzzles.length + ROOMS[1].puzzles.length, 11);
 });

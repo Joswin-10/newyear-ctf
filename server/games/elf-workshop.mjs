@@ -1,5 +1,5 @@
-// Web Dev. Rules ported from api/game.js, lib/config.js and lib/scoring.js.
-import { secrets } from '../config.mjs';
+// Web Dev. Rules ported from api/game.js, lib/config.js and lib/scoring.js. Each team has its own two keys.
+import { webKey } from '../variants.mjs';
 
 const TRIES = 3;
 const TRY_COST = 25;
@@ -15,12 +15,12 @@ export function splitKey(key) {
   const mid = Math.ceil(body.length / 2);
   return { comment: prefix + shiftLetters(body.slice(0, mid), 5), title: (body.slice(mid) + suffix).split('').reverse().join('') };
 }
-export const commentText = () => `${splitKey(secrets.WEBDEV_STAGE1_KEY).comment} — Each letter has walked five steps forward. Walk it back.`;
+export const commentText = (team) => `${splitKey(webKey(team, 1)).comment} — Each letter has walked five steps forward. Walk it back.`;
 
 const same = (a, b) => String(a ?? '').trim().toUpperCase() === b.trim().toUpperCase();
 
-function offer(ctx, body, answer) {
-  const { state, stage } = ctx;
+function offer({ state, stage, team }, body) {
+  const answer = webKey(team, stage);
   const key = String(body.key ?? '').trim().slice(0, 120);
   if (!key) return { reply: 'Offer a key in the form SANTA{...}.' };
   const missed = state.wrong[stage];
@@ -40,20 +40,20 @@ function offer(ctx, body, answer) {
 
 export default {
   init: () => ({ bellRings: 0, wrong: { 1: 0, 2: 0 } }),
-  view({ state, stage, passed, stages }) {
+  view({ state, stage, passed, stages, team }) {
     const triesLeft = Math.max(0, TRIES - state.wrong[stage]);
     const base = { done: passed[stage], triesLeft, potential: triesLeft ? stages[stage].worth : 0 };
-    if (stage === 1) return { ...base, comment: commentText(), title: state.bellRings >= 5 ? splitKey(secrets.WEBDEV_STAGE1_KEY).title : null };
-    return { ...base, hiddenRow: '7. You found me! Open the Console and type askSanta()', santa: Buffer.from(secrets.WEBDEV_STAGE2_KEY).toString('base64') };
+    if (stage === 1) return { ...base, comment: commentText(team), title: state.bellRings >= 5 ? splitKey(webKey(team, 1)).title : null };
+    return { ...base, hiddenRow: '7. You found me! Open the Console and type askSanta()', santa: Buffer.from(webKey(team, 2)).toString('base64') };
   },
   limits: { bell: { max: 60, per: 60_000, by: 'team', say: 'Easy on the bell, elf! Wait a few seconds.' }, offer: { max: 10, per: 60_000, by: 'team' } },
   actions: {
     1: {
       // The scene counts the five rings and reports them together.
       bell({ state }) { state.bellRings = 5; return { reply: 'Something stirred.' }; },
-      offer: (ctx, body) => offer(ctx, body, secrets.WEBDEV_STAGE1_KEY),
+      offer,
     },
-    2: { offer: (ctx, body) => offer(ctx, body, secrets.WEBDEV_STAGE2_KEY) },
+    2: { offer },
   },
   reset(state, stage) {
     if (stage === 1) { state.bellRings = 0; state.wrong[1] = 0; }

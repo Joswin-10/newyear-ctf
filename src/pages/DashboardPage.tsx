@@ -78,17 +78,6 @@ export function DashboardPage() {
     }
   };
 
-  const handleJoinListedTeam = async (teamId: string) => {
-    setActionError(null);
-    try {
-      const res = await hubApi.joinListedTeam(teamId);
-      setTeam(res.team);
-      await refreshGames();
-    } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : 'Unable to join team.');
-    }
-  };
-
   const handleRegisterLead = async (event: FormEvent) => {
     event.preventDefault();
     setActionError(null);
@@ -216,6 +205,7 @@ export function DashboardPage() {
             <div className="mt-6 space-y-4">
               <div>
                 <h2 className="text-sm font-semibold text-[#4a0917]">Available teams</h2>
+                <p className="mt-1 text-xs text-[#6f414b]">Ask the team lead for their team code, then enter it below.</p>
                 {teamsLoading && <p className="mt-2 text-xs text-[#6f414b]">Loading teams…</p>}
                 {teamsError && <p role="alert" className="mt-2 text-xs text-[#590c1c]">{teamsError}</p>}
                 {!teamsLoading && !teamsError && availableTeams.length === 0 && (
@@ -228,10 +218,6 @@ export function DashboardPage() {
                       <p className="text-xs text-[#6f414b]">
                         Lead: {item.leadName ?? 'Not registered'} · Roll: {item.leadRollNumber ?? 'Not registered'}
                       </p>
-                      <button type="button" onClick={() => void handleJoinListedTeam(item.id)}
-                        className="mt-2 rounded-full bg-[#590c1c] px-4 py-2 text-xs font-semibold text-[#faf5ee]">
-                        Join {item.name}
-                      </button>
                     </li>
                   ))}
                 </ul>
@@ -439,8 +425,8 @@ export function DashboardPage() {
                     Collected Gift Pieces
                   </h2>
                   <p className="text-xs text-[#7c4d57]">
-                    Each Stage 2 solve reveals one Gift Piece word. Gather at least{' '}
-                    {config?.scoring.vaultMinPieces ?? 6} to unlock the Midnight Vault.
+                    Each Stage 2 solve reveals one Gift Piece word. Gather all{' '}
+                    {config?.scoring.vaultMinPieces ?? 7} to unlock the Midnight Vault.
                   </p>
                 </div>
                 <Link

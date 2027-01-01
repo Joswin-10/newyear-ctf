@@ -2,9 +2,10 @@
 // usage: npm run test:browser [-- track-id ...]   (needs Chromium; set CHROMIUM if it is not /usr/bin/chromium)
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
-import { secrets } from '../server/config.mjs';
-import { sha256Hex } from '../server/crypto.mjs';
-import { startSite } from './helpers.mjs';
+import { POOLS } from '../server/games/ai-ds.mjs';
+import * as V from '../server/variants.mjs';
+import * as gl from '../server/games/elf-logic.mjs';
+import { startSite, winningMessage } from './helpers.mjs';
 
 const SHOTS = process.env.SHOTS;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -15,22 +16,30 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || 
 const check = (ok, what) => { if (!ok) throw new Error(`FAILED: ${what}`); };
 const state = async (id, game) => (await site.db.one('SELECT state FROM game_state WHERE team_id = $1 AND game_id = $2', [id, game])).state;
 
+const seeded = (id) => site.db.one('SELECT id, seed FROM teams WHERE id = $1', [id]);
+
 const play = {
-  async 'santas-secret-app'(p) {
+  async 'santas-secret-app'(p, team) {
+    const me = await seeded(team.id);
     const hold = async (label) => { const b = await p.getByRole('button', { name: label, exact: true }).boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 3); await p.mouse.down(); await p.waitForTimeout(1650); await p.mouse.up(); };
     const tap = async (label, n = 1) => { for (let i = 0; i < n; i++) await p.getByRole('button', { name: label, exact: true }).click(); };
     await p.locator('.night').scrollIntoViewIfNeeded();
     await hold('Hat'); await p.getByText('level 2 of 3').waitFor();
     await tap('Carrot nose', 12); await hold('Hat'); await p.getByText('level 3 of 3').waitFor();
-    await tap('Bottom button'); await tap('Middle button'); await tap('Top button'); for (let i = 0; i < 2; i++) await p.locator('.piece.scarf .wool').first().click({ position: { x: 12, y: 12 } }); await hold('Hat');
+    await p.getByText(V.frostyOutfit(me).clue).waitFor();
+    for (const part of V.frostyOutfit(me).trail) {
+      if (part === 'scarf') await p.locator('.piece.scarf .wool').first().click({ position: { x: 12, y: 12 } });
+      else await tap({ 'button-low': 'Bottom button', 'button-mid': 'Middle button', 'button-top': 'Top button' }[part]);
+    }
+    await hold('Hat');
     await p.getByRole('link', { name: 'Go to the workshop' }).click();
     await p.getByLabel('Passcode').fill('wrong'); await p.getByRole('button', { name: 'Try the lock' }).click();
     await p.getByText('stays shut').waitFor();
-    await p.getByLabel('Passcode').fill(secrets.APPDEV_PASSCODE); await p.getByRole('button', { name: 'Try the lock' }).click();
+    await p.getByLabel('Passcode').fill(V.appPasscode(me)); await p.getByRole('button', { name: 'Try the lock' }).click();
     await p.getByText('The box is open').waitFor();
   },
   async 'cipher-chimney'(p, team) {
-    const set = JSON.parse(fs.readFileSync(new URL('../server/data/cipher-sets.json', import.meta.url)))[(await state(team.id, 'cipher-chimney')).grp];
+    const set = V.cipherLetter(await seeded(team.id));
     for (let i = 0; i < 6; i++) await p.getByLabel(`Space ${i + 1}`, { exact: true }).fill(set.code[i]);
     await p.getByRole('button', { name: 'Fill the ledger' }).click();
     await p.getByRole('link', { name: 'See the photograph' }).click();
@@ -65,14 +74,15 @@ const play = {
     for (const [level, says] of lines.entries()) {
       for (const text of says) { await p.getByLabel('Message to Jingle').fill(text); await p.getByRole('button', { name: 'Send' }).click(); await p.waitForFunction(() => !document.querySelector('[aria-label="Message to Jingle"]').value); await p.waitForTimeout(1050); }
       const s = await state(team.id, 'ai-ds-games');
-      await p.getByLabel('Found a word?').fill(secrets[`AIDS_WORDS_${level + 1}`].split(',')[s.picks[level]].toLowerCase());
+      const word = POOLS[level][s.picks[level] % POOLS[level].length];
+      await p.getByLabel('Found a word?').fill(word.toLowerCase());
       if (level) await p.waitForTimeout(1200); // the game wants 2 seconds between guesses
       await p.getByRole('button', { name: 'Submit word' }).click();
       if (level < 2) await p.getByText(`Level ${level + 2} of 3`).waitFor();
     }
     await p.getByRole('link', { name: 'Naughty or Nice Model' }).click();
-    const wins = JSON.parse(fs.readFileSync(new URL('./ai-ds.fixtures.json', import.meta.url))).judged.filter(([, won]) => won);
-    await p.getByLabel('Your message').fill(wins[0][0]); await p.getByRole('button', { name: 'Test my message' }).click();
+    const deeds = V.teamDeeds(await seeded(team.id), gl.NAUGHTY_ACTS);
+    await p.getByLabel('Your message').fill(winningMessage(deeds)); await p.getByRole('button', { name: 'Test my message' }).click();
     await p.getByText('You fooled the model!').waitFor();
   },
   async qubit(p) {
@@ -96,10 +106,11 @@ const play = {
       }
     }
   },
-  async 'santas-sleigh-tracker'(p) {
+  async 'santas-sleigh-tracker'(p, team) {
+    const a = V.sleighAnswers(await seeded(team.id));
     const s1 = p.frameLocator('iframe');
     await s1.getByRole('button', { name: 'Start', exact: true }).click();
-    await p.getByLabel('What is SLEIGH-01 saying?').fill('north pole'); await p.getByRole('button', { name: 'Send decoded message' }).click();
+    await p.getByLabel('What is SLEIGH-01 saying?').fill(a.signal.toLowerCase()); await p.getByRole('button', { name: 'Send decoded message' }).click();
     await p.getByRole('link', { name: 'Go to Stage 2' }).click();
     const f = p.frameLocator('iframe');
     for (const [step, route] of [[2, 'cloud-log'], [3, 'archive'], [4, 'final']]) {
@@ -107,8 +118,7 @@ const play = {
       const name = step === 4 ? await f.locator('body').evaluate(() => (document.body.textContent.match(/(?:[01]{8}\s+){9}[01]{8}/)?.[0] ?? '').split(/\s+/).map((b) => String.fromCharCode(parseInt(b, 2))).join('')) : route;
       await form.locator('input').fill(name); await form.locator('button[type=submit]').click(); await form.waitFor({ state: 'detached' });
     }
-    let code = 0; while (sha256Hex(`np-archive-v2-2026:BOREAL_LANTERN_${String(code).padStart(4, '0')}`) !== '3168e494fc33b9cba2f9d40163702f08aeef7c799e8ee196fe267c16b16ba09f') if (++code > 9999) throw new Error('no vault code');
-    await f.locator('#frag-1').fill('boreal'); await f.locator('#frag-2').fill('lantern'); await f.locator('#frag-3').fill(String(code).padStart(4, '0'));
+    await f.locator('#frag-1').fill(a.codename.toLowerCase()); await f.locator('#frag-2').fill(a.passphrase.toLowerCase()); await f.locator('#frag-3').fill(a.code);
     await f.getByRole('button', { name: 'Unseal Gift Vault' }).click(); await f.getByText('Points recorded').waitFor();
   },
   async 'rudolph-the-robot'(p, team) {
@@ -122,7 +132,7 @@ const play = {
     await f.locator('#view-stage1').getByRole('button', { name: 'Go to the trail' }).click();
     await f.locator('#key2').fill(words[2]); await f.locator('#view-stage2').getByRole('button', { name: 'Check key' }).click();
     await f.getByRole('button', { name: 'Collect your Gift Piece' }).click(); await f.locator('#openGift').click();
-    check((await f.locator('#pieceText').textContent()) === 'ANTLER', 'Rudolph gives the piece');
+    check((await f.locator('#pieceText').textContent()) === V.giftWord(await seeded(team.id), 'rudolph-the-robot'), 'Rudolph gives the piece');
   },
 };
 
@@ -161,7 +171,35 @@ async function run(id, mobile) {
   await context.close();
 }
 
+/** One team, the whole event: make a team, a teammate joins with the code, all seven games, then the vault. */
+async function wholeEvent() {
+  const open = async (who) => { const c = await browser.newContext({ viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce', acceptDownloads: true }); c.setDefaultTimeout(15_000); const p = await c.newPage(); await p.goto(`${base}/login`); await p.getByRole('link', { name: /Google/ }).click(); await p.getByLabel('College email').fill(`${who}@iiitkottayam.ac.in`); await p.getByRole('button', { name: 'Continue' }).click(); await p.getByText('Form or Join a Squad').waitFor(); return p; };
+  let at = 'signing in';
+  try {
+    const [lead, mate] = await Promise.all([open('lead'), open('mate')]);
+    at = 'making the team';
+    await lead.getByLabel('Team Name').fill('Everything'); await lead.getByLabel('Team Lead Roll Number').fill('2023BCS0001'); await lead.getByRole('button', { name: /Generate Code/ }).click();
+    await lead.getByText('Team Folio').waitFor();
+    const team = (await (await lead.request.get(`${base}/api/teams/me`)).json()).team;
+    at = 'joining with the code';
+    await mate.getByRole('button', { name: 'Join Team' }).first().click(); await mate.getByText('Ask the team lead for their team code').waitFor();
+    await mate.getByLabel('Team Code').fill(team.code); await mate.locator('form').getByRole('button', { name: 'Join Team' }).click(); await mate.getByText('Team Folio').waitFor();
+    for (const id of Object.keys(play)) { at = id; await lead.goto(`${base}/tracks/${id}/stage-1`); await lead.waitForLoadState('networkidle'); await play[id](lead, team); }
+    at = 'the vault';
+    await mate.goto(`${base}/vault`); await mate.getByText('7 / 7 Gift Pieces Earned').waitFor();
+    const { earnedPieces } = await (await mate.request.get(`${base}/api/vault/status`)).json();
+    for (const piece of earnedPieces) await mate.getByText(piece.word, { exact: true }).waitFor();
+    await mate.getByLabel('Final Vault Passphrase').fill(earnedPieces.map((x) => x.word).join(' ').toLowerCase()); await mate.locator('form button[type=submit]').click();
+    await mate.getByText('The Vault Is Unsealed!').waitFor();
+    at = 'the leaderboard';
+    const row = (await (await lead.request.get(`${base}/api/leaderboard`)).json()).entries.find((e) => e.teamName === 'Everything');
+    check(row.solvedCount === 14 && row.vaultBonus === 500 && row.score === row.basePoints + row.speedBonus - row.penalties + 500, `score ${JSON.stringify(row)}`);
+    await lead.goto(`${base}/leaderboard`); await lead.getByText('Everything').first().waitFor();
+    console.log(`ok    Whole event: 14 stages and the vault, ${row.score} points`);
+  } catch (e) { process.exitCode = 1; console.log(`FAIL  Whole event, ${at}: ${e.message.split('\n').slice(0, 6).join(' | ')}`); }
+}
+
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(play);
-await Promise.all(ids.flatMap((id) => [run(id, false), run(id, true)]));
+await Promise.all([...ids.flatMap((id) => [run(id, false), run(id, true)]), ...(process.argv.length > 2 ? [] : [wholeEvent()])]);
 await browser.close();
 await site.stop();

@@ -63,11 +63,6 @@ export const hubApi = {
       method: 'POST',
       body: JSON.stringify({ code }),
     }),
-  joinListedTeam: (teamId: string) =>
-    request<{ team: TeamSummary }>('/api/teams/join', {
-      method: 'POST',
-      body: JSON.stringify({ teamId }),
-    }),
   registerTeamLead: (leadRollNumber: string) =>
     request<{ team: TeamSummary }>('/api/teams/lead', {
       method: 'POST',
@@ -127,7 +122,7 @@ export const hubApi = {
     }),
   adminUpdateGame: (
     slug: string,
-    payload: { name?: string; club?: string; giftPiece?: string },
+    payload: { name?: string; club?: string },
   ) =>
     request<{ ok: boolean }>(`/api/admin/games/${encodeURIComponent(slug)}`, {
       method: 'PUT',
@@ -171,7 +166,6 @@ export interface AdminGame {
   number: number;
   name: string;
   club: string;
-  giftPiece: string;
 }
 
 export interface AdminTeam extends TeamSummary {

@@ -1,26 +1,20 @@
 {
   "A": {
     "name": "The Silver Star",
-    "code": "636474",
-    "phrase": "THE NORTH POLE",
+    "rails": 5,
     "photo": "The Lost Gift",
-    "cipher": "FETGOHSSAUHLTIRROSLWLETRNWOVHO",
     "clue": "I keep my composure when pressure runs high, Though my sport shares a name with a darting, bright fly— Not a word in my title will hand you the key,bound helicopter hovering low,I guard a tight zone while the action’s a-flow,Wearing heavy-duty shellwork that takes a hard hit,Yet the secret sits right in the label of it.Name the bug-titled game that I play on the floor,And the piece that I wear with the answer in store.The six spaces in my ledger have never been filled with names. They hold something much smaller. Each word leaves its own little footprint. The spaces between words leave nothing behind."
   },
   "B": {
     "name": "The Forgotten Christmas Tree",
-    "code": "673394",
-    "phrase": "SILENT NIGHT",
+    "rails": 6,
     "photo": "The Frozen Lantern",
-    "cipher": "SNOTEEEELSMEABAHDIAERHTTCRSRCHHT",
     "clue": "Central Perk’s sofa holds a tight-knit crew,Coffee refills and apartment keys, too—Count up the main cast who hang out all day,No digit allowed, yet the total’s in play.Six little compartments. Six pieces of information. The words themselves are too large to fit, so perhaps their shadows will do. Remember, the order in which they appear matters."
   },
   "C": {
     "name": "The Frozen Transmission",
-    "code": "535566",
-    "phrase": "MISTLETOE MAGIC",
+    "rails": 5,
     "photo": "The Forgotten Village",
-    "cipher": "TQHWREUGTDIUHIIBNNSTELEOTRTTYE",
     "clue": "Four cousins and one loyal hound,Where cliffs and secret caves are found—Add up the crew who chase the clue,Though the number itself is kept from view.I once kept a record of six words, but the record has been damaged. The words have left behind six footprints, arranged in the same order as their journey through the letter. Can you recover them?"
   }
 }

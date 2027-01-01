@@ -10,7 +10,6 @@
   'use strict';
 
   const ROUTE_SALT = 'np-route-2026';
-  const VAULT_SALT = 'np-archive-v2-2026';
 
   // Salted SHA-256 digests for route validation (Steps 1 -> 2 -> 3 -> 4)
   const ROUTE_HASHES = {
@@ -18,10 +17,6 @@
     3: '702464e1775006e99fa125d140336ab5386e59de33485abeddad503aae1b9da8',
     4: '976b1fac4ab952cd7916b50b75d312de21af008d4ed61bfb94b56822707c8a45',
   };
-
-  // Salted SHA-256 digest of the combined 3-fragment answer phrase
-  const VAULT_ANSWER_HASH =
-    '3168e494fc33b9cba2f9d40163702f08aeef7c799e8ee196fe267c16b16ba09f';
 
   // Compact pure-JS SHA-256 fallback (used only if crypto.subtle is unavailable,
   // e.g., when someone opens HTML files directly via file://).
@@ -415,14 +410,13 @@
       }
 
       const combined = `${a}_${b}_${c}`;
-      const digest = await sha256Hex(`${VAULT_SALT}:${combined}`);
       const saved = await window.Hub.play('santas-sleigh-tracker', 2, 'vault', { a, b, c });
       if (saved.error) {
         setFeedback(feedbackEl, 'error', saved.error);
         return;
       }
 
-      if (digest === VAULT_ANSWER_HASH) {
+      if (saved.solved || saved.already) {
         // Key is assembled purely from the participant's own verified input —
         // never hardcoded anywhere in HTML, CSS, or JavaScript.
         const assembledKey = `SANTA{${combined}}`;

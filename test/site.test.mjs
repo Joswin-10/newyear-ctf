@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { sha256Hex } from '../server/crypto.mjs';
-import { secrets } from '../server/config.mjs';
-import { QE, ROOMS } from '../server/games/qubit.mjs';
+import * as V from '../server/variants.mjs';
+import { NAUGHTY_ACTS } from '../server/games/elf-logic.mjs';
+import { QE, ROOMS as BASE, checkMoves } from '../server/games/qubit.mjs';
 import fs from 'node:fs';
-import { startSite } from './helpers.mjs';
+import { splitKey } from '../server/games/elf-workshop.mjs';
+import { startSite, winningMessage } from './helpers.mjs';
 
 let site;
 before(async () => { site = await startSite(); });
 after(() => site?.stop());
 
-const SETS = JSON.parse(fs.readFileSync(new URL('../server/data/cipher-sets.json', import.meta.url)));
 const ok = (r) => { assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; };
-const frosty = { 1: ['hat:long'], 2: [...Array(12).fill('nose'), 'hat:long'], 3: ['button-low', 'button-mid', 'button-top', 'scarf', 'scarf', 'hat:long'] };
+const seeded = async (c) => site.db.one('SELECT id, seed FROM teams WHERE id = $1', [c.team.id]);
+const frosty = { 1: ['hat:long'], 2: [...Array(12).fill('nose'), 'hat:long'] };
 const stateOf = async (c, game) => (await site.db.one('SELECT state FROM game_state WHERE team_id = $1 AND game_id = $2', [c.team.id, game])).state;
-const north = (c) => c.play('santas-sleigh-tracker', 1, 'decode', { answer: 'north pole' });
+const north = async (c) => c.play('santas-sleigh-tracker', 1, 'decode', { answer: V.sleighAnswers(await seeded(c)).signal.toLowerCase() });
 
 test('accounts: validation, one team each, three per team', async () => {
   const c = await site.team('Accounts');
@@ -24,6 +26,7 @@ test('accounts: validation, one team each, three per team', async () => {
     await j.signIn(`j${i}`);
     return j;
   }));
+  assert.equal((await joiners[0].post('/api/teams/join', { teamId: c.team.id })).status, 400, 'nobody gets in without the code');
   const codes = (await Promise.all(joiners.map((j) => j.post('/api/teams/join', { code: c.team.code })))).map((r) => r.status).sort();
   assert.deepEqual(codes, [200, 200, 409, 409], 'two seats, even when four join at once');
   assert.equal((await c.signIn('accounts')).headers.location, '/map', 'someone with a team goes straight to the map');
@@ -33,15 +36,16 @@ test('accounts: validation, one team each, three per team', async () => {
 
 test('App Dev from start to Gift Piece', async () => {
   const c = await site.team('Snowmen'), g = 'santas-secret-app';
-  assert.equal((await c.play(g, 2, 'unlock', { passcode: secrets.APPDEV_PASSCODE })).status, 403, 'stage 2 is shut before stage 1');
+  const me = await seeded(c), pass = V.appPasscode(me), third = [...V.frostyOutfit(me).trail, 'hat:long'];
+  assert.equal((await c.play(g, 2, 'unlock', { passcode: pass })).status, 403, 'stage 2 is shut before stage 1');
   assert.equal(ok(await c.play(g, 1, 'trail', { level: 1, trail: ['nose'] })).wrong, true);
-  assert.equal(ok(await c.play(g, 1, 'trail', { level: 3, trail: frosty[3] })).solved, false, 'levels cannot be skipped');
+  assert.equal(ok(await c.play(g, 1, 'trail', { level: 3, trail: third })).solved, false, 'levels cannot be skipped');
   for (const l of [1, 2]) assert.equal(ok(await c.play(g, 1, 'trail', { level: l, trail: frosty[l] })).solved, false);
-  assert.equal(ok(await c.play(g, 1, 'trail', { level: 3, trail: frosty[3] })).points, 150);
-  assert.ok(!JSON.stringify(await c.view(g, 2)).includes(secrets.APPDEV_PASSCODE));
-  const end = ok(await c.play(g, 2, 'unlock', { passcode: 'rein-deer' }));
+  assert.equal(ok(await c.play(g, 1, 'trail', { level: 3, trail: third })).points, 150);
+  assert.ok(!JSON.stringify(await c.view(g, 2)).includes(pass));
+  const end = ok(await c.play(g, 2, 'unlock', { passcode: `${pass.slice(0, 4)}-${pass.slice(4)}`.toLowerCase() }));
   assert.equal(end.points, 250);
-  assert.equal(end.game.giftPiece, 'SNOWGLOBE');
+  assert.equal(end.game.giftPiece, V.giftWord(me, g));
   assert.equal(ok(await c.play(g, 2, 'unlock', { passcode: 'x' })).already, true);
 });
 
@@ -50,30 +54,32 @@ test('Cyber: letters are shared evenly, photo is locked, 8 wrong tries pause the
   for (const n of ['Cipher1', 'Cipher2', 'Cipher3']) { const c = await site.team(n); await c.view(g, 1); teams.push(c); }
   const sets = await Promise.all(teams.map(async (c) => (await stateOf(c, g)).grp));
   assert.deepEqual([...sets].sort(), ['A', 'B', 'C']);
-  const c = teams[0], set = SETS[sets[0]];
+  const c = teams[0], set = V.cipherLetter(await seeded(c));
   assert.equal((await c.get(`/api/games/${g}/photo`)).status, 403);
   assert.equal(ok(await c.play(g, 1, 'ledger', { digits: [...set.code] })).solved, true);
   const photo = await c.get(`/api/games/${g}/photo`);
-  assert.equal(sha256Hex(photo.raw.toString('hex')), sha256Hex(fs.readFileSync(new URL(`../server/private/image${sets[0]}.jpg`, import.meta.url)).toString('hex')), 'photo bytes are untouched');
+  assert.ok(photo.raw.includes(set.phrase), 'the phrase is inside the photo');
+  const original = fs.readFileSync(new URL(`../server/private/image${sets[0]}.jpg`, import.meta.url)), quant = Buffer.from([0xff, 0xdb]);
+  assert.equal(sha256Hex(photo.raw.subarray(photo.raw.indexOf(quant)).toString('hex')), sha256Hex(original.subarray(original.indexOf(quant)).toString('hex')), 'the picture itself is untouched');
   for (let i = 0; i < 8; i++) assert.equal(ok(await c.play(g, 2, 'phrase', { phrase: `no ${i}` })).wrong, true);
   assert.match(ok(await c.play(g, 2, 'phrase', { phrase: set.phrase })).reply, /five minutes/);
 });
 
 test('Web Dev: penalties, forfeit still opens the way', async () => {
-  const c = await site.team('Elves'), g = 'elf-workshop';
+  const c = await site.team('Elves'), g = 'elf-workshop', me = await seeded(c), key = V.webKey(me, 1);
   let v = await c.view(g, 1);
   assert.equal(v.title, null);
-  assert.equal(ok(await c.play(g, 1, 'bell')).view.title, '}KRAD_RET');
+  assert.equal(ok(await c.play(g, 1, 'bell')).view.title, splitKey(key).title);
   ok(await c.play(g, 1, 'offer', { key: 'SANTA{NO}' }));
-  const s1 = ok(await c.play(g, 1, 'offer', { key: ' santa{bells_after_dark} ' }));
+  const s1 = ok(await c.play(g, 1, 'offer', { key: ` ${key.toLowerCase()} ` }));
   assert.equal(s1.points, 100 + 50 - 25);
   for (let i = 0; i < 4; i++) ok(await c.play(g, 2, 'offer', { key: `SANTA{NO${i}}` }));
-  const s2 = ok(await c.play(g, 2, 'offer', { key: secrets.WEBDEV_STAGE2_KEY }));
-  assert.deepEqual([s2.forfeited, s2.points, s2.game.giftPiece], [true, 0, 'TINSEL']);
+  const s2 = ok(await c.play(g, 2, 'offer', { key: V.webKey(me, 2) }));
+  assert.deepEqual([s2.forfeited, s2.points, s2.game.giftPiece], [true, 0, V.giftWord(me, g)]);
 });
 
 test('Quantum: a claimed win without real moves is refused', async () => {
-  const c = await site.team('Qubits'), g = 'qubit';
+  const c = await site.team('Qubits'), g = 'qubit', ROOMS = V.teamRooms(await seeded(c), BASE);
   assert.equal(ok(await c.play(g, 1, 'solve', { room: 0, puzzle: 0, moves: [], stars: 3 })).wrong, true);
   assert.equal(ok(await c.play(g, 1, 'solve', { room: 4, puzzle: 0, moves: [], stars: 3 })).wrong, true);
   for (const stage of [1, 2]) {
@@ -89,10 +95,12 @@ test('IoT: Stage 2 pages open only after Stage 1', async () => {
   const c = await site.team('Sleighs'), page = '/games/sleigh/stage2/index.html';
   assert.equal((await c.get('/games/sleigh/stage1/index.html')).status, 200);
   for (const p of [page, page.replace('stage2', 'stage%32'), page.replace('sleigh/', 'sleigh//')]) assert.notEqual((await c.get(p)).status, 200, p);
-  assert.equal(ok(await c.play('santas-sleigh-tracker', 1, 'decode', { answer: 'SANTA{SOUTHPOLE}' })).wrong, true);
+  assert.equal(ok(await c.play('santas-sleigh-tracker', 1, 'decode', { answer: 'SANTA{NOWHERE}' })).wrong, true);
   assert.equal(ok(await north(c)).solved, true);
   assert.equal((await c.get(page)).status, 200);
   assert.equal(ok(await c.play('santas-sleigh-tracker', 2, 'vault', { a: 'x', b: 'y', c: 'z' })).wrong, true);
+  const a = V.sleighAnswers(await seeded(c));
+  assert.equal(ok(await c.play('santas-sleigh-tracker', 2, 'vault', { a: a.codename.toLowerCase(), b: a.passphrase, c: a.code })).solved, true);
 });
 
 test('Rudolph: own word per team, repeat is free, bought hint costs 10, three misses forfeit', async () => {
@@ -109,7 +117,7 @@ test('Rudolph: own word per team, repeat is free, bought hint costs 10, three mi
   for (const key of ['ONE', 'TWO', 'THREE']) ok(await b.play(g, 1, 'answer', { key }));
   const v = await b.view(g, 2);
   assert.deepEqual([v.stages[1].points, v.trail], [0, wb[2]]);
-  assert.equal(ok(await b.play(g, 2, 'answer', { key: wb[2] })).view.piece, 'ANTLER');
+  assert.equal(ok(await b.play(g, 2, 'answer', { key: wb[2] })).view.piece, V.giftWord(await seeded(b), g));
 });
 
 test('20 teams finishing together: one first, no gaps, and totals that add up', async () => {
@@ -168,14 +176,63 @@ test('event window and vault', async () => {
   assert.equal((await north(c)).status, 403);
   ok(await adm.patch('/api/admin/settings', { enforceWindow: false }));
 
-  assert.equal((await c.post('/api/vault/submit', { passphrase: secrets.VAULT_PASSPHRASE })).status, 403);
-  const { games } = (await c.get('/api/games')).body;
-  for (const g of games.slice(0, 6)) for (const n of [1, 2]) await site.db.rows('INSERT INTO solves (team_id, game_id, stage) VALUES ($1,$2,$3)', [c.team.id, g.slug, n]);
+  const { games } = (await c.get('/api/games')).body, me = await seeded(c), other = await site.team('Borrowers');
+  const phrase = games.map((g) => V.giftWord(me, g.slug)).join(' ');
+  assert.equal((await c.post('/api/vault/submit', { passphrase: phrase })).status, 403);
+  const clear = (x, list) => Promise.all(list.flatMap((g) => [1, 2].map((n) => site.db.rows('INSERT INTO solves (team_id, game_id, stage) VALUES ($1,$2,$3)', [x.team.id, g.slug, n]))));
+  await clear(c, games.slice(0, 6));
+  assert.equal((await c.post('/api/vault/submit', { passphrase: phrase })).status, 403, 'six pieces are not enough');
+  await clear(c, games.slice(6)); await clear(other, games);
+  assert.equal(ok(await other.post('/api/vault/submit', { passphrase: phrase })).unlocked, false, 'another team’s words do not work');
   assert.equal(ok(await c.post('/api/vault/submit', { passphrase: 'no' })).unlocked, false);
-  assert.equal(ok(await c.post('/api/vault/submit', { passphrase: ' north  pole winter ' })).unlocked, true);
-  assert.equal((await c.post('/api/vault/submit', { passphrase: 'north pole winter' })).status, 409);
+  assert.equal(ok(await c.post('/api/vault/submit', { passphrase: ` ${phrase.toLowerCase().replace(' ', '  ')} ` })).unlocked, true);
+  assert.equal((await c.post('/api/vault/submit', { passphrase: phrase })).status, 409);
   assert.equal((await c.get('/api/admin/overview')).status, 401);
   assert.equal((await adm.get('/api/admin/overview')).status, 200);
   assert.match((await adm.get('/api/admin/export/solves.csv')).body, /solve_rank/);
   assert.equal((await adm.patch('/api/admin/settings', { scoring: { stage1: { max: 10, min: 20 } } })).status, 400);
+});
+
+test('two teams comparing notes: no answer from one works for the other, and nothing private is sent out', async () => {
+  const [a, b] = [await site.team('Givers'), await site.team('Takers')];
+  // Fixed seeds, so that the two never draw the same word by chance.
+  await site.db.rows("UPDATE teams SET seed = '00000000-0000-4000-8000-000000000001' WHERE id = $1", [a.team.id]);
+  await site.db.rows("UPDATE teams SET seed = '00000000-0000-4000-8000-000000000002' WHERE id = $1", [b.team.id]);
+  const [A, B] = [await seeded(a), await seeded(b)];
+  const slugs = (await b.get('/api/games')).body.games.map((g) => g.slug);
+  for (const c of [a, b]) for (const g of slugs) await c.view(g, 1);
+  const wordsOf = async (c) => (await stateOf(c, 'rudolph-the-robot')).words, wa = await wordsOf(a), wb = await wordsOf(b);
+  const open = (c, g) => site.db.rows('INSERT INTO solves (team_id, game_id, stage) VALUES ($1,$2,1) ON CONFLICT DO NOTHING', [c.team.id, g]);
+  const ROOMS = V.teamRooms(A, BASE), LATER = V.teamRooms(B, BASE);
+  const moves = (L) => QE.solve(QE.run(L.n, L.start), L.gates, L.target, 10, !!L.line).map(QE.fmt);
+  const tries = (T, w) => [
+    ['santas-sleigh-tracker', 1, 'decode', { answer: V.sleighAnswers(T).signal }],
+    ['cipher-chimney', 1, 'ledger', { digits: [...V.cipherLetter(T).code] }],
+    ['elf-workshop', 1, 'offer', { key: V.webKey(T, 1) }],
+    ['rudolph-the-robot', 1, 'answer', { key: w[1] }],
+    ['santas-sleigh-tracker', 2, 'vault', { a: V.sleighAnswers(T).codename, b: V.sleighAnswers(T).passphrase, c: V.sleighAnswers(T).code }],
+    ['cipher-chimney', 2, 'phrase', { phrase: V.cipherLetter(T).phrase }],
+    ['elf-workshop', 2, 'offer', { key: V.webKey(T, 2) }],
+    ['rudolph-the-robot', 2, 'answer', { key: w[2] }],
+    ['santas-secret-app', 2, 'unlock', { passcode: V.appPasscode(T) }],
+    ['ai-ds-games', 2, 'judge', { message: winningMessage(V.teamDeeds(T, NAUGHTY_ACTS)) }],
+  ];
+  for (const g of slugs) for (const u of ['/api/games', `/api/games/${g}`, '/api/teams/me', '/api/leaderboard', '/api/hints', '/api/vault/status']) {
+    const sent = JSON.stringify((await b.get(u)).body);
+    for (const secret of [A.seed, B.seed, wb[1], wb[2], V.webKey(B, 1), V.webKey(B, 2), V.appPasscode(B), V.sleighAnswers(B).signal, V.cipherLetter(B).phrase, V.giftWord(B, g)]) assert.ok(!sent.includes(secret), `${u} gives away ${secret}`);
+  }
+  for (const [g, stage, move, body] of tries(A, wa)) {
+    if (stage === 2) await open(b, g);
+    const r = ok(await b.play(g, stage, move, body));
+    assert.equal(r.solved, false, `${g} stage ${stage} took the other team's answer`);
+  }
+  let refused = 0;
+  for (const [r, room] of ROOMS.entries()) for (const [p, L] of room.puzzles.entries()) if (!checkMoves(LATER, r, p, moves(L))) refused++;
+  assert.ok(refused >= 1, 'no Quantum puzzle differs'); // about 3 of 24 on average, see README
+  // The same moves with the right team's answers do work.
+  for (const [g, stage, move, body] of tries(A, wa)) {
+    if (stage === 2) await open(a, g);
+    if (g === 'ai-ds-games') await new Promise((r) => setTimeout(r, 1010));
+    assert.equal(ok(await a.play(g, stage, move, body)).solved, true, `${g} stage ${stage}`);
+  }
 });

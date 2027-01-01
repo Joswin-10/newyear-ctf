@@ -1,6 +1,7 @@
 // Everything between the routes and the database: settings, scores, and the one path every game move takes.
 import { HINTS, DEFAULT_SETTINGS, TRACKS } from './catalog.mjs';
 import { VAULT_MIN_PIECES } from './config.mjs';
+import { giftWord } from './variants.mjs';
 import { GAMES } from './games/index.mjs';
 import { VAULT, computeScores, nextSolve, stageInfo } from './scoring.mjs';
 
@@ -141,9 +142,9 @@ export function createService(db) {
     }));
     if (stage === 2 && !passed[1]) throw new Refusal(403, 'Clear Stage 1 first to unlock Stage 2.');
     if (stage === 2 && !s.stage2Open) throw new Refusal(403, 'Stage 2 is currently locked by organizers.');
-    const b = await board(), track = (await getTracks()).find((g) => g.id === gameId);
+    const b = await board();
     return GAMES[gameId].view({
-      state, stage, passed, team, now: Date.now(), over: !!w.over, giftPiece: passed[2] ? track.giftPiece : null,
+      state, stage, passed, team, now: Date.now(), over: !!w.over, giftPiece: passed[2] ? giftWord(team, gameId) : null,
       stages: { 1: stageOf(b, team.id, gameId, 1), 2: stageOf(b, team.id, gameId, 2) },
     });
   }
@@ -196,6 +197,7 @@ export function createService(db) {
 
   // ---------- hints on the Hints page ----------
   const freeAt = (h, s) => (h.freeAfter == null ? null : Date.parse(s.eventStartIso) + h.freeAfter);
+  const textOf = (h, team) => (typeof h.content === 'function' ? h.content(team) : h.content);
   async function hints(team) {
     const s = await getSettings(), names = new Map((await getTracks()).map((g) => [g.id, g.name]));
     const before = !!windowState(s).before;
@@ -209,7 +211,7 @@ export function createService(db) {
       const shown = stageOpen && (free || bought.has(h.id));
       return {
         id: h.id, trackSlug: h.gameId, trackTitle: names.get(h.gameId), stage: h.stage, stageLabel: `Stage ${h.stage}`, cost: free ? 0 : h.cost,
-        status: shown ? 'revealed' : 'locked', content: shown ? h.content : undefined, freeAtIso: at !== null ? new Date(at).toISOString() : null,
+        status: shown ? 'revealed' : 'locked', content: shown ? textOf(h, team) : undefined, freeAtIso: at !== null ? new Date(at).toISOString() : null,
         canUnlock: !!stageOpen && !shown && !done.has(`${h.gameId}:${h.stage}`),
         unlockNote: !team ? 'Sign in and join a team to unlock hints.' : !stageOpen ? (before ? 'Hints open when the event starts.' : 'Clear Stage 1 first.') : free ? 'Free hint' : `Costs ${h.cost} points from this stage.`,
       };
@@ -231,19 +233,21 @@ export function createService(db) {
       });
       changed();
     }
-    return { id: h.id, status: 'revealed', content: h.content };
+    return { id: h.id, status: 'revealed', content: textOf(h, team) };
   }
 
-  async function giftPieces(teamId) {
-    const done = new Set((await db.rows('SELECT game_id FROM solves WHERE team_id = $1 AND stage = 2', [teamId])).map((r) => r.game_id));
-    return (await getTracks()).filter((g) => done.has(g.id)).map((g) => ({ gameId: g.id, number: g.number, gameName: g.name, word: g.giftPiece }));
+  async function giftPieces(team) {
+    const done = new Set((await db.rows('SELECT game_id FROM solves WHERE team_id = $1 AND stage = 2', [team.id])).map((r) => r.game_id));
+    return (await getTracks()).filter((g) => done.has(g.id)).map((g) => ({ gameId: g.id, number: g.number, gameName: g.name, word: giftWord(team, g.id) }));
   }
 
-  async function openVault(user, team, phrase, correct) {
+  /** The vault opens on the team's own seven words in chapter order. Returns whether the phrase was right. */
+  async function openVault(user, team, phrase) {
+    const correct = phrase === [...await getTracks()].sort((a, b) => a.number - b.number).map((g) => giftWord(team, g.id)).join(' ');
     const w = windowState(await getSettings());
     if (team.disqualified) throw new Refusal(403, 'Your team has been disqualified.');
     if (!w.open) throw new Refusal(403, w.reason);
-    const pieces = await giftPieces(team.id);
+    const pieces = await giftPieces(team);
     if (pieces.length < VAULT_MIN_PIECES) throw new Refusal(403, `Collect at least ${VAULT_MIN_PIECES} Gift Pieces before attempting the vault (${pieces.length} collected).`);
     limit(`vault:${team.id}`, 10, 60_000, 'Too many vault attempts. Please wait a minute.');
     await db.tx(async (t) => {
@@ -252,6 +256,7 @@ export function createService(db) {
       if (correct) await recordSolve(t, team, VAULT, 0, false);
     });
     if (correct) changed();
+    return correct;
   }
 
   /** Admin: undo a stage (and Stage 2 with Stage 1), including its penalties. The audit log stays. */

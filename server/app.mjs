@@ -10,6 +10,9 @@ import { commentText } from './games/elf-workshop.mjs';
 import cipher from './games/cipher-chimney.mjs';
 import { checkIdentity, fetchIdentity, googleFromEnv, startSignIn } from './google.mjs';
 import { VAULT } from './scoring.mjs';
+import { levelsScript } from './games/qubit.mjs';
+import { archivePage, readings } from './games/sleigh-tracker.mjs';
+import { giftWord } from './variants.mjs';
 import { Refusal, createService } from './service.mjs';
 
 const ROOT = path.join(import.meta.dirname, '..');
@@ -76,7 +79,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
     const [members, adjustments, b, pieces, tracks, vault] = await Promise.all([
       db.rows('SELECT id, name, email FROM users WHERE team_id = $1 ORDER BY created_at', [team.id]),
       db.rows('SELECT * FROM adjustments WHERE team_id = $1 ORDER BY at DESC', [team.id]),
-      svc.board(), svc.giftPieces(team.id), svc.getTracks(),
+      svc.board(), svc.giftPieces(team), svc.getTracks(),
       db.one('SELECT solved_at FROM solves WHERE team_id = $1 AND game_id = $2', [team.id, VAULT]),
     ]);
     const i = b.rows.findIndex((r) => r.teamId === team.id), row = b.rows[i];
@@ -99,7 +102,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
       const status = { 1: own(1) ? 'completed' : 'unlocked', 2: own(2) ? 'completed' : own(1) && s.stage2Open ? 'unlocked' : 'locked' };
       return {
         slug: g.id, number: g.number, title: g.name, club: g.club, shortDesc: g.shortDesc, accentIcon: g.accentIcon, positionDesktop: g.position,
-        status: own(2) ? 'completed' : 'unlocked', giftPiece: own(2) ? g.giftPiece : null,
+        status: own(2) ? 'completed' : 'unlocked', giftPiece: own(2) ? giftWord(team, g.id) : null,
         stages: [1, 2].map((n) => {
           const st = svc.stageOf(b, team?.id, g.id, n);
           return {
@@ -194,11 +197,11 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
     return reply.code(201).send({ team: await teamSummary(team) });
   });
   app.post('/api/teams/join', async (req) => {
-    const user = await needNoTeam(req), id = req.body?.teamId, code = norm(req.body?.code);
-    if (id ? !/^[0-9a-f-]{36}$/.test(id) : code.length < 3 || code.length > 24) refuse(400, 'Enter a valid team code (3–24 letters/digits).');
+    const user = await needNoTeam(req), code = norm(req.body?.code); // the code is the only way in, so nobody can walk into a rival's team
+    if (code.length < 3 || code.length > 24) refuse(400, 'Enter a valid team code (3–24 letters/digits).');
     svc.limit(`join:${user.id}`, 10, 60_000);
     const team = await db.tx(async (t) => {
-      const row = await t.one(`SELECT * FROM teams WHERE ${id ? 'id' : 'code'} = $1 AND NOT disqualified FOR UPDATE`, [id || code]);
+      const row = await t.one(`SELECT * FROM teams WHERE code = $1 AND NOT disqualified FOR UPDATE`, [code]);
       if (!row) refuse(404, 'No team found with that code.');
       const { n } = await t.one('SELECT count(*) AS n FROM users WHERE team_id = $1', [row.id]);
       if (n >= MAX_TEAM_SIZE) refuse(409, `This team is full (maximum ${MAX_TEAM_SIZE} members).`);
@@ -228,7 +231,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
     const { team } = await needTeam(req);
     await svc.viewGame(team, 'cipher-chimney', 2); // refuses until the letter is solved
     const { state } = await db.one("SELECT state FROM game_state WHERE team_id = $1 AND game_id = 'cipher-chimney'", [team.id]);
-    return reply.type('image/jpeg').header('Content-Disposition', 'attachment; filename="santas_photograph.jpg"').send(fs.createReadStream(cipher.photo(state)));
+    return reply.type('image/jpeg').header('Content-Disposition', 'attachment; filename="santas_photograph.jpg"').send(cipher.photo(state, team));
   });
   app.get('/api/games/:slug/:stage/state', async (req) => {
     const { team } = await needTeam(req);
@@ -258,7 +261,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
   });
   app.get('/api/vault/status', async (req) => {
     const { team } = await whoami(req), s = await svc.getSettings();
-    const [pieces, tracks, opened] = await Promise.all([team ? svc.giftPieces(team.id) : [], svc.getTracks(), team && db.one('SELECT solved_at FROM solves WHERE team_id = $1 AND game_id = $2', [team.id, VAULT])]);
+    const [pieces, tracks, opened] = await Promise.all([team ? svc.giftPieces(team) : [], svc.getTracks(), team && db.one('SELECT solved_at FROM solves WHERE team_id = $1 AND game_id = $2', [team.id, VAULT])]);
     return {
       minPiecesRequired: VAULT_MIN_PIECES, totalTracks: tracks.length, earnedCount: pieces.length, earnedPieces: pieces, eligible: pieces.length >= VAULT_MIN_PIECES,
       vaultBonus: s.scoring.vault, riddle: s.vaultRiddle, opened: !!opened, openedAt: iso(opened?.solved_at), awardedPoints: opened ? s.scoring.vault : null,
@@ -269,9 +272,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
     const { user, team } = await needTeam(req), clean = (v) => text(v, 200).replace(/\s+/g, ' ').toUpperCase();
     const phrase = clean(req.body?.passphrase);
     if (!phrase) refuse(400, 'Please enter the final passphrase.');
-    const ok = safeEqualStr(phrase, clean(secrets.VAULT_PASSPHRASE));
-    await svc.openVault(user, team, phrase, ok);
-    if (!ok) return { unlocked: false, message: 'Incorrect passphrase. Check your Gift Pieces and ordering riddle.' };
+    if (!(await svc.openVault(user, team, phrase))) return { unlocked: false, message: 'Incorrect passphrase. Check your Gift Pieces and ordering riddle.' };
     const bonus = (await svc.getSettings()).scoring.vault;
     return { unlocked: true, pointsAwarded: bonus, openedAt: new Date().toISOString(), message: `The Midnight Vault is unsealed! +${bonus} pts awarded to ${team.name}.` };
   });
@@ -298,7 +299,7 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
       ]);
       const progress = await db.rows('SELECT team_id, game_id, stage, forfeited, solved_at FROM solves');
       return {
-        settings, games: games.map(({ id, number, name, club, giftPiece }) => ({ id, number, name, club, giftPiece })),
+        settings, games: games.map(({ id, number, name, club }) => ({ id, number, name, club })),
         teams: await Promise.all(teams.map(async (t) => ({ ...(await teamSummary(t)), progress: progress.filter((p) => p.team_id === t.id).map((p) => ({ gameId: p.game_id, stage: p.stage, forfeited: p.forfeited, at: iso(p.solved_at) })) }))),
         recentAttempts: attempts.map((a) => ({ id: a.id, teamName: a.team, userName: a.user, gameId: a.game_id, stage: a.stage, action: a.action, detail: a.detail, result: a.result, penalty: a.penalty, time: iso(a.at) })),
         recentVaultAttempts: vault.map((v) => ({ id: v.id, teamName: v.team, text: v.text, success: v.success, time: iso(v.at) })),
@@ -330,7 +331,6 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
       const patch = {};
       if (text(req.body?.name, 80)) patch.name = text(req.body.name, 80);
       if (text(req.body?.club, 80)) patch.club = text(req.body.club, 80);
-      if (text(req.body?.giftPiece, 32)) patch.giftPiece = text(req.body.giftPiece, 32).toUpperCase();
       await svc.saveTrack(req.params.id, patch);
       return { ok: true };
     });
@@ -379,7 +379,16 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
       const { team } = await needTeam(req);
       await svc.viewGame(team, 'santas-sleigh-tracker', 2);
     });
-    await games.register(fastifyStatic, { root: path.join(ROOT, 'games-static'), prefix: '/games/', cacheControl: false, decorateReply: false });
+    // Three files carry a team's own puzzle, so they are made for whoever asks.
+    const teamFile = (url, slug, stage, type, make) => games.get(url, async (req, reply) => {
+      const { team } = await needTeam(req);
+      await svc.viewGame(team, slug, stage);
+      return reply.type(`${type}; charset=utf-8`).header('Cache-Control', 'no-store').send(make(team));
+    });
+    teamFile('/games/qubit/levels.js', 'qubit', 1, 'text/javascript', levelsScript);
+    teamFile('/games/sleigh/stage1/data/sample-readings.json', 'santas-sleigh-tracker', 1, 'application/json', readings);
+    for (const page of ['index.html', 'cloud-log.html', 'archive.html']) teamFile(`/games/sleigh/stage2/${page}`, 'santas-sleigh-tracker', 2, 'text/html', (team) => archivePage(team, page));
+    await games.register(fastifyStatic, { root: path.join(ROOT, 'games-static'), prefix: '/games/', maxAge: 0, decorateReply: false });
   });
 
   const indexFile = path.join(dist, 'index.html');
@@ -391,8 +400,11 @@ export async function buildApp(db, { sheetSync = () => {}, google = googleFromEn
       if (req.method !== 'GET' || req.url.startsWith('/api/') || req.url.startsWith('/games/') || req.url.startsWith('/assets/')) return reply.code(404).send({ error: 'Not found.' });
       let page = html;
       // Part of the Web Dev puzzle: its first clue is a real comment in this page's source.
-      if (req.url.startsWith('/tracks/elf-workshop') && !svc.windowState(await svc.getSettings()).before) page = html.replace('<body', () => `<!-- ${commentText()} -->\n  <body`);
-      return reply.type('text/html; charset=utf-8').header('Cache-Control', 'no-cache').send(page);
+      if (req.url.startsWith('/tracks/elf-workshop') && !svc.windowState(await svc.getSettings()).before) {
+        const { team } = await whoami(req); // each team has its own clue
+        if (team) page = html.replace('<body', () => `<!-- ${commentText(team)} -->\n  <body`);
+      }
+      return reply.type('text/html; charset=utf-8').header('Cache-Control', page === html ? 'no-cache' : 'no-store').send(page);
     });
   } else {
     app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: 'Not found.' }));
